@@ -205,3 +205,62 @@ export interface Laboratorio {
   readonly explicacaoPrevia: Texto;
   readonly codigo: Codigo | null;
 }
+
+export type CategoriaComponente = 'passivo' | 'semicondutor' | 'eletromecanico' | 'integrado';
+
+export type Simbolo = 'resistor' | 'capacitor' | 'indutor' | 'diodo' | 'led' | 'npn' | 'nmos' | 'potenciometro' | 'ldr' | 'botao' | 'rele' | 'regulador' | 'cristal' | 'buzzer';
+
+export type Calculadora = 'ohm' | 'potencia' | 'led' | 'divisor' | 'cores' | 'rc' | 'ne555' | 'capacitor' | 'bateria';
+
+export interface Terminal {
+  readonly nome: string;
+  readonly funcao: Texto;
+}
+
+export interface FichaComponente {
+  readonly id: string;
+  readonly nome: Texto;
+  readonly sigla: string;
+  readonly categoria: CategoriaComponente;
+  readonly simbolo: Simbolo;
+  readonly resumo: Texto;
+  readonly funcionamento: readonly Texto[];
+  readonly formula: { readonly expressao: Texto | string; readonly legenda: Texto } | null;
+  readonly valores: readonly Especificacao[];
+  readonly terminais: readonly Terminal[];
+  readonly cuidados: readonly Texto[];
+  readonly teste: Texto;
+  readonly placas: readonly string[];
+  readonly calculadora: Calculadora | null;
+  readonly termos: readonly string[];
+  readonly modelo: { readonly largura: number; readonly altura: number; readonly componentes: readonly Componente[] };
+}
+
+export interface TermoGlossario {
+  readonly id: string;
+  readonly termo: Texto;
+  readonly definicao: Texto;
+  readonly unidade?: string;
+  readonly ficha?: string;
+  readonly ver: readonly string[];
+}
+
+export type TipoEtapa = 'ficha' | 'lab' | 'placa' | 'calculadora' | 'missao' | 'glossario' | 'quiz' | 'montagem';
+
+export interface Etapa {
+  readonly id: string;
+  readonly tipo: TipoEtapa;
+  readonly alvo: string;
+  readonly titulo: Texto;
+  readonly minutos: number;
+}
+
+export interface ModuloTrilha {
+  readonly id: string;
+  readonly numero: number;
+  readonly titulo: Texto;
+  readonly resumo: Texto;
+  readonly aula: readonly Texto[];
+  readonly conceitos: readonly Texto[];
+  readonly etapas: readonly Etapa[];
+}

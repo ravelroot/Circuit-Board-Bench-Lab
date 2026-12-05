@@ -9,7 +9,7 @@ export const QUALIDADES: readonly Qualidade[] = ['auto', 'alta', 'media', 'leve'
 
 const ehQualidade = (v: unknown): v is Qualidade => QUALIDADES.includes(v as Qualidade);
 
-export type TipoPagina = 'catalogo' | 'placa' | 'lab' | 'montagem' | 'bancada' | 'quiz' | 'comparar';
+export type TipoPagina = 'catalogo' | 'placa' | 'lab' | 'montagem' | 'bancada' | 'quiz' | 'comparar' | 'estudo' | 'componentes' | 'glossario' | 'calculadoras';
 
 export interface Rota {
   readonly pagina: TipoPagina;
@@ -27,6 +27,7 @@ export interface Estado {
   readonly bancada: readonly string[];
   readonly passos: Readonly<Record<string, readonly number[]>>;
   readonly feitos: readonly string[];
+  readonly estudo: readonly string[];
   readonly busca: boolean;
   readonly ajuda: boolean;
 }
@@ -37,6 +38,7 @@ export interface Validador {
   readonly peca: (id: string) => boolean;
   readonly lab: (id: string) => boolean;
   readonly passos: (lab: string) => number;
+  readonly etapa: (id: string) => boolean;
 }
 
 const CHAVE_PREFERENCIAS = 'rumo:preferencias';
@@ -64,7 +66,7 @@ const gravar = (chave: string, valor: unknown): void => {
 const listaDeTextos = (v: unknown, valido: (s: string) => boolean): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length < 64 && valido(x)))] : [];
 
-export const lerProgresso = (bruto: Record<string, unknown>, validar: Validador): Pick<Estado, 'bancada' | 'passos' | 'feitos'> => {
+export const lerProgresso = (bruto: Record<string, unknown>, validar: Validador): Pick<Estado, 'bancada' | 'passos' | 'feitos' | 'estudo'> => {
   const passos: Record<string, number[]> = {};
   const origem = bruto.passos;
   if (origem && typeof origem === 'object' && !Array.isArray(origem)) {
@@ -78,6 +80,7 @@ export const lerProgresso = (bruto: Record<string, unknown>, validar: Validador)
   return {
     bancada: listaDeTextos(bruto.bancada, validar.peca),
     feitos: listaDeTextos(bruto.feitos, validar.lab),
+    estudo: listaDeTextos(bruto.estudo, validar.etapa),
     passos,
   };
 };
@@ -119,8 +122,8 @@ export class Loja {
     if (anterior.idioma !== proximo.idioma || anterior.tema !== proximo.tema || anterior.paleta !== proximo.paleta || anterior.qualidade !== proximo.qualidade) {
       gravar(CHAVE_PREFERENCIAS, { idioma: proximo.idioma, tema: proximo.tema, paleta: proximo.paleta, qualidade: proximo.qualidade });
     }
-    if (anterior.bancada !== proximo.bancada || anterior.passos !== proximo.passos || anterior.feitos !== proximo.feitos) {
-      gravar(CHAVE_PROGRESSO, { bancada: proximo.bancada, passos: proximo.passos, feitos: proximo.feitos });
+    if (anterior.bancada !== proximo.bancada || anterior.passos !== proximo.passos || anterior.feitos !== proximo.feitos || anterior.estudo !== proximo.estudo) {
+      gravar(CHAVE_PROGRESSO, { bancada: proximo.bancada, passos: proximo.passos, feitos: proximo.feitos, estudo: proximo.estudo });
     }
     for (const ouvinte of this.ouvintes) ouvinte(proximo, anterior);
   }

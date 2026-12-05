@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
   page.on('pageerror', (erro) => {
     throw erro;
   });
+  if (!info.title.includes('boas-vindas')) await page.addInitScript(() => localStorage.setItem('rumo:boas-vindas', '1'));
 });
 
 test('abre na ESP32-S3 com bancada, vista 3D e os nove labs', async ({ page }) => {
@@ -55,9 +56,9 @@ test('o editor de PCB liga e desliga camadas', async ({ page }) => {
   await expect(page.locator('.editor-svg .k-pad-tht').first()).toBeAttached();
 });
 
-test('o catálogo mostra as 132 placas em sete categorias e abre uma delas', async ({ page }) => {
+test('o catálogo mostra as 138 placas em sete categorias e abre uma delas', async ({ page }) => {
   await page.goto('./#/placas');
-  await expect(page.locator('.cartao-placa')).toHaveCount(132);
+  await expect(page.locator('.cartao-placa')).toHaveCount(138);
   await expect(page.locator('.catalogo-grupo')).toHaveCount(7);
   await page.locator('.cartao-placa[data-placa="gpu"]').click();
   await expect(page).toHaveURL(/#\/gpu$/);
@@ -149,7 +150,8 @@ test('mostra a marca e o rodapé', async ({ page }) => {
   await expect(page.locator('.marca-nome')).toHaveText('Rumo');
   await expect(page.locator('.heroi-titulo')).toHaveText('ESP32-S3 Labs');
   await expect(page.locator('.rodape-site')).toContainText('Progresso salvo neste navegador');
-  await expect(page.locator('.rodape-site a')).toHaveAttribute('href', /github\.com/);
+  await expect(page.locator('.rodape-link')).toHaveAttribute('href', /github\.com/);
+  await expect(page.locator('.rodape-nav a')).toHaveCount(4);
 });
 
 test('o logo Rumo volta para a página inicial de qualquer lugar', async ({ page }) => {
@@ -300,4 +302,82 @@ test('o menu Lição abre o primeiro lab da placa atual', async ({ page }) => {
   await page.locator('.cabecalho .nav-link', { hasText: 'Lição' }).click();
   await expect(page).toHaveURL(/#\/uno-r3\/[a-z0-9-]+$/);
   await expect(page.locator('.cabecalho .nav-link', { hasText: 'Lição' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('a trilha de estudo marca etapas, avisa e lembra onde parou', async ({ page }) => {
+  await page.goto('./#/estudo');
+  await expect(page.locator('.modulo-cartao')).toHaveCount(9);
+  await expect(page.locator('.estudo-continuar')).toContainText('O que é tensão');
+  await page.locator('.modulo-cartao').first().click();
+  await expect(page).toHaveURL(/#\/estudo\/fundamentos$/);
+  await expect(page.locator('.modulo-aula p')).toHaveCount(3);
+  const primeira = page.locator('.etapa-marca').first();
+  await primeira.click();
+  await expect(primeira).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.aviso')).toContainText('Etapa concluída');
+  await page.reload();
+  await expect(page.locator('.etapa-marca').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.voltar').click();
+  await expect(page.locator('.estudo-progresso')).toContainText('1 de 65 etapas');
+  await expect(page.locator('.estudo-continuar')).toContainText('O que é corrente');
+});
+
+test('a ficha do resistor mostra símbolo, peça em 3D, fórmula e abre a calculadora', async ({ page }) => {
+  await page.goto('./#/componentes');
+  await expect(page.locator('.ficha-cartao')).toHaveCount(14);
+  await page.locator('.ficha-cartao').first().click();
+  await expect(page).toHaveURL(/#\/componentes\/resistor$/);
+  await expect(page.locator('.ficha-simbolo svg')).toBeVisible();
+  await expect(page.locator('.peca3d canvas')).toBeVisible();
+  await page.locator('.ficha-formula').scrollIntoViewIfNeeded();
+  await expect(page.locator('.ficha-formula-expressao')).toHaveText('V = R × I');
+  await page.locator('.ficha-formula .botao').click();
+  await expect(page).toHaveURL(/#\/calculadoras\/cores$/);
+  await expect(page.locator('#calc-cores')).toBeVisible();
+});
+
+test('as calculadoras respondem: LED, lei de Ohm e código de cores', async ({ page }) => {
+  await page.goto('./#/calculadoras/led');
+  await expect(page.locator('#calc-led .calc-destaque')).toContainText('220 Ω');
+  const ohm = page.locator('#calc-ohm');
+  await ohm.locator('.calc-entrada').nth(0).fill('12');
+  await ohm.locator('.calc-entrada').nth(1).fill('30');
+  await expect(ohm.locator('.calc-destaque')).toHaveText('400 Ω');
+  const cores = page.locator('#calc-cores');
+  await cores.locator('input.calc-entrada').fill('4k7');
+  await expect(cores.locator('.calc-destaque')).toHaveText('4,7 kΩ');
+  await expect(cores.locator('.calc-faixa')).toHaveCount(4);
+  await page.locator('#calc-capacitor .calc-entrada').fill('473');
+  await expect(page.locator('#calc-capacitor .calc-destaque')).toHaveText('47 nF');
+});
+
+test('o glossário filtra termos e leva às fichas e à busca', async ({ page }) => {
+  await page.goto('./#/glossario');
+  const total = await page.locator('.termo').count();
+  expect(total).toBeGreaterThanOrEqual(80);
+  await page.locator('.glossario-filtro').fill('dropout');
+  await expect(page.locator('.termo')).toHaveCount(1);
+  await page.locator('.termo .termo-ficha').click();
+  await expect(page).toHaveURL(/#\/componentes\/regulador$/);
+  await page.keyboard.press('/');
+  await page.locator('.busca-campo').fill('capacitor');
+  await expect(page.locator('.busca-tipo.tipo-ficha').first()).toBeVisible();
+});
+
+test('a placa 74HC595 abre com o lab novo de registrador', async ({ page }) => {
+  await page.goto('./#/hc595/hc595-leds');
+  await expect(page.locator('.lab-titulo')).toHaveText('Oito LEDs com três fios');
+  await page.goto('./#/teclado-4x4');
+  await expect(page.locator('#labs .ladrilho')).toHaveCount(1);
+});
+
+test('o cartão de boas-vindas aparece uma vez e leva ao estudo', async ({ page }) => {
+  await page.goto('./#/esp32-s3');
+  const cartao = page.locator('.boas-vindas');
+  await expect(cartao).toBeVisible({ timeout: 6000 });
+  await cartao.locator('.boas-vindas-caminho').first().click();
+  await expect(page).toHaveURL(/#\/estudo$/);
+  await page.goto('./#/esp32-s3');
+  await page.waitForTimeout(2000);
+  await expect(cartao).toBeHidden();
 });

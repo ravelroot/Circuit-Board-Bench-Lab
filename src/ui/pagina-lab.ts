@@ -5,6 +5,7 @@ import { pecaPorId } from '../dados/pecas';
 import { placaPorId } from '../dados/placas';
 import type { Laboratorio } from '../dados/tipos';
 import { tr, ui, type ChaveTexto } from '../i18n/textos';
+import { avisar } from './aviso';
 import { copiarTexto, h, trocar } from './dom';
 import { montarFiacao } from './fiacao';
 import { icone } from './icones';
@@ -112,7 +113,9 @@ export const montarPaginaLab = (ctx: Contexto, id: string): Pagina => {
           const novo = alternar(atual, i).sort((a, b) => a - b);
           const passos = { ...loja.atual.passos, [lab.id]: novo };
           const completo = novo.length === lab.passos.length;
-          loja.alterar({ passos, feitos: completo && !loja.atual.feitos.includes(lab.id) ? [...loja.atual.feitos, lab.id] : loja.atual.feitos });
+          const concluiu = completo && !loja.atual.feitos.includes(lab.id);
+          loja.alterar({ passos, feitos: concluiu ? [...loja.atual.feitos, lab.id] : loja.atual.feitos });
+          if (concluiu) avisar(`${ui('labFeito')} · ${tr(lab.titulo)}`);
         });
         return h('li', { class: marcados.has(i) ? 'marcado' : '' }, h('label', {}, caixa, h('span', { class: 'mono' }, dois(i + 1)), h('span', {}, tr(p))));
       }),
@@ -122,7 +125,11 @@ export const montarPaginaLab = (ctx: Contexto, id: string): Pagina => {
     trocar(botaoFeito, icone(feito ? 'fechar' : 'check', 'icone mini'), feito ? ui('desmarcarFeito') : ui('marcarFeito'));
     cabeca.classList.toggle('feito', feito);
   };
-  botaoFeito.addEventListener('click', () => loja.alterar({ feitos: alternar(loja.atual.feitos, lab.id) }));
+  botaoFeito.addEventListener('click', () => {
+    const concluiu = !loja.atual.feitos.includes(lab.id);
+    loja.alterar({ feitos: alternar(loja.atual.feitos, lab.id) });
+    if (concluiu) avisar(`${ui('labFeito')} · ${tr(lab.titulo)}`);
+  });
   const secPassos = secao('passos', 'passos', resumoPassos, listaPassos, botaoFeito);
 
   const previa = montarPrevia(lab.previa);

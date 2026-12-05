@@ -13,7 +13,7 @@ import { alternarLofi, aoMudarLofi, lofiTocando } from './lofi';
 
 const INICIO: Rota = { pagina: 'placa', placa: PLACA_INICIAL, lab: null };
 
-type ChaveNav = 'navPlacas' | 'navBancada' | 'navLicao' | 'navQuiz' | 'navComparar';
+type ChaveNav = 'navPlacas' | 'navBancada' | 'navLicao' | 'navEstudo' | 'navQuiz' | 'navComparar';
 
 interface Destino {
   readonly chave: ChaveNav;
@@ -60,6 +60,7 @@ export const montarCabecalho = (ctx: Contexto): HTMLElement => {
     { chave: 'navPlacas', rota: () => ({ pagina: 'catalogo', placa: null, lab: null }), paginas: ['catalogo', 'placa', 'montagem'] },
     { chave: 'navBancada', rota: () => ({ pagina: 'bancada', placa: null, lab: null, extra: null }), paginas: ['bancada'] },
     { chave: 'navLicao', rota: licao, paginas: ['lab'] },
+    { chave: 'navEstudo', rota: () => ({ pagina: 'estudo', placa: null, lab: null, extra: null }), paginas: ['estudo', 'componentes', 'glossario', 'calculadoras'] },
     { chave: 'navQuiz', rota: () => ({ pagina: 'quiz', placa: null, lab: null }), paginas: ['quiz'] },
     { chave: 'navComparar', rota: () => ({ pagina: 'comparar', placa: loja.atual.rota.placa, lab: null, extra: null }), paginas: ['comparar'] },
   ];

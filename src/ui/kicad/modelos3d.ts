@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Footprint, ProjetoPcb } from '../../pcb/modelo';
-import { COR_COBRE, corAcabamento, gradeFurosCanvas, listrasCanvas, luminancia, malhaCanvas, misturar, rotuloCanvas, submoduloCanvas, tampaCapacitorCanvas } from './texturas';
+import { dadosDaCor, faixasDoValor, lerValorResistor } from '../../app/calculos';
+import { COR_COBRE, corAcabamento, gradeFurosCanvas, ldrCanvas, listrasCanvas, luminancia, malhaCanvas, misturar, rotuloCanvas, submoduloCanvas, tampaCapacitorCanvas } from './texturas';
 
 export interface Materiais {
   readonly epoxi: THREE.MeshStandardMaterial;
@@ -362,15 +363,31 @@ export const construirModelo = (f: Footprint, p: ProjetoPcb, fab: Fabrica): THRE
     }
     case 'led-tht': {
       const corLed = c.cor ?? '#ff3b30';
-      const lente = fab.guardar(new THREE.MeshPhysicalMaterial({ color: corLed, emissive: corLed, emissiveIntensity: 0.55, roughness: 0.15, transmission: 0.2, transparent: true, opacity: 0.88, clearcoat: 1 }));
+      const lente = fab.guardar(new THREE.MeshPhysicalMaterial({ color: corLed, emissive: corLed, emissiveIntensity: 0.5, roughness: 0.12, transmission: 0.35, thickness: 1.2, transparent: true, opacity: 0.84, clearcoat: 1, clearcoatRoughness: 0.05 }));
       const r = menor * 0.45;
-      const corpo = fab.cilindro(r, z - r, lente, 32);
-      adicionar(corpo, cx, cy, (z - r) / 2 + 0.3);
-      const cupula = new THREE.Mesh(fab.guardar(new THREE.SphereGeometry(r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2)), lente);
+      const base = 0.9;
+      const corpo = fab.cilindro(r, z - r - base, lente, 40);
+      adicionar(corpo, cx, cy, base + (z - r - base) / 2);
+      const cupula = new THREE.Mesh(fab.guardar(new THREE.SphereGeometry(r, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)), lente);
       cupula.rotation.x = Math.PI / 2;
-      adicionar(cupula, cx, cy, z - r + 0.3);
-      const aba = fab.cilindro(r * 1.12, 0.6, lente, 32);
-      adicionar(aba, cx, cy, 0.6);
+      adicionar(cupula, cx, cy, z - r);
+      const aba = new THREE.Shape();
+      const ra = r * 1.13;
+      const corte = Math.acos(0.82);
+      aba.absarc(0, 0, ra, corte, Math.PI * 2 - corte, false);
+      aba.lineTo(ra * Math.cos(corte), ra * Math.sin(corte));
+      const geoAba = fab.guardar(new THREE.ExtrudeGeometry(aba, { depth: 0.9, bevelEnabled: false, curveSegments: 40 }));
+      const flange = new THREE.Mesh(geoAba, lente);
+      flange.castShadow = true;
+      flange.rotation.z = horizontal ? 0 : Math.PI / 2;
+      adicionar(flange, cx, cy, 0);
+      const alturaInterna = (z - r) * 0.55;
+      const bigorna = fab.caixa(r * 0.62, 0.35, alturaInterna * 0.6, m.aluminio);
+      adicionar(bigorna, cx + (horizontal ? r * 0.32 : 0), cy - (horizontal ? 0 : r * 0.32), base + alturaInterna * 0.3);
+      const poste = fab.caixa(r * 0.22, 0.35, alturaInterna, m.aluminio);
+      adicionar(poste, cx - (horizontal ? r * 0.4 : 0), cy + (horizontal ? 0 : r * 0.4), base + alturaInterna / 2);
+      const chip = fab.caixa(0.35, 0.35, 0.2, fab.cor('#2a2a2a', 0, 0.4));
+      adicionar(chip, cx + (horizontal ? r * 0.32 : 0), cy - (horizontal ? 0 : r * 0.32), base + alturaInterna * 0.6 + 0.1);
       break;
     }
     case 'barra': {
@@ -448,11 +465,24 @@ export const construirModelo = (f: Footprint, p: ProjetoPcb, fab: Fabrica): THRE
     case 'diodo-tht': {
       const r = Math.min(menor * 0.45, z / 2);
       const comprimento = maior * 0.7;
-      const corpoCor = f.modelo === 'diodo-tht' ? '#141414' : '#d6c08f';
-      const faixas: [number, number, string][] = f.modelo === 'diodo-tht' ? [[0.78, 0.9, '#c9ccd1']] : [[0.18, 0.26, '#6b3a1c'], [0.32, 0.4, '#111111'], [0.46, 0.54, '#c0392b'], [0.74, 0.8, '#c9a227']];
-      const textura = fab.textura(`faixas:${f.modelo}`, () => listrasCanvas(corpoCor, faixas));
-      const material = fab.guardar(new THREE.MeshStandardMaterial({ map: textura, roughness: 0.5 }));
-      const geo = fab.guardar(new THREE.CapsuleGeometry(r, Math.max(0.1, comprimento - 2 * r), 8, 24));
+      const ehResistor = f.modelo === 'resistor-tht';
+      const valor = ehResistor ? (lerValorResistor(c.rotulo) ?? 1000) : 0;
+      const cores = ehResistor ? (faixasDoValor(valor, 4, 5) ?? faixasDoValor(1000, 4, 5) ?? []) : [];
+      const posicoes: readonly (readonly [number, number])[] = [[0.17, 0.23], [0.3, 0.36], [0.43, 0.49], [0.74, 0.8]];
+      const faixas: [number, number, string][] = ehResistor ? cores.map((cor, i) => [posicoes[i]![0], posicoes[i]![1], dadosDaCor(cor).hex]) : [[0.8, 0.9, '#c9ccd1']];
+      const corpoCor = ehResistor ? '#d9c39a' : '#141414';
+      const chave = `faixas:${f.modelo}:${cores.join('-')}`;
+      const textura = fab.textura(chave, () => listrasCanvas(corpoCor, faixas, false));
+      const material = fab.guardar(new THREE.MeshPhysicalMaterial({ map: textura, roughness: ehResistor ? 0.42 : 0.3, clearcoat: ehResistor ? 0.6 : 0.3, clearcoatRoughness: 0.35 }));
+      const perfil: THREE.Vector2[] = [];
+      const passos = 48;
+      for (let i = 0; i <= passos; i++) {
+        const t = i / passos;
+        const ponta = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(2 * t - 1), 10)));
+        const ombro = ehResistor ? 0.84 + 0.16 * (1 - Math.min(1, Math.max(0, (Math.min(t, 1 - t) - 0.16) / 0.07))) : 1;
+        perfil.push(new THREE.Vector2(Math.max(0.001, r * ponta * ombro), (t - 0.5) * comprimento));
+      }
+      const geo = fab.guardar(new THREE.LatheGeometry(perfil, 32));
       const corpo = new THREE.Mesh(geo, material);
       corpo.castShadow = true;
       corpo.rotation.z = horizontal ? Math.PI / 2 : 0;
@@ -464,6 +494,88 @@ export const construirModelo = (f: Footprint, p: ProjetoPcb, fab: Fabrica): THRE
       const fio = fab.cilindro(0.3, maior + 1.4, m.estanho, 10);
       fio.rotation.set(horizontal ? 0 : Math.PI / 2, horizontal ? Math.PI / 2 : 0, 0);
       adicionar(fio, cx, cy, r + 0.4);
+      break;
+    }
+    case 'to92': {
+      const corpoAltura = Math.min(5, z * 0.62);
+      const base = z - corpoAltura;
+      const raio = Math.max(l, a) / 2;
+      const plano = Math.min(raio * 0.62, raio - Math.min(l, a) * 0.2);
+      const meio = Math.sqrt(Math.max(0, raio * raio - plano * plano));
+      const forma = new THREE.Shape();
+      forma.moveTo(-meio, -plano);
+      forma.absarc(0, 0, raio, Math.atan2(-plano, -meio) + Math.PI * 2, Math.atan2(-plano, meio), true);
+      forma.lineTo(-meio, -plano);
+      const geo = fab.guardar(new THREE.ExtrudeGeometry(forma, { depth: corpoAltura, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.12, bevelSegments: 2, curveSegments: 32 }));
+      const corpo = new THREE.Mesh(geo, fab.cor(c.cor ?? '#1b1b1d', 0, 0.55));
+      corpo.castShadow = true;
+      corpo.receiveShadow = true;
+      corpo.rotation.z = horizontal ? 0 : Math.PI / 2;
+      adicionar(corpo, cx, cy, base);
+      if (c.rotulo) {
+        const r = fab.rotulo(c.rotulo, '#c9c9c9', meio * 1.8, corpoAltura * 0.36);
+        r.rotation.x = Math.PI / 2;
+        if (!horizontal) r.rotation.y = Math.PI / 2;
+        adicionar(r, cx + (horizontal ? 0 : plano + 0.17), cy + (horizontal ? -plano - 0.17 : 0), base + corpoAltura * 0.6);
+      }
+      for (const pd of f.pads) {
+        const perna = fab.caixa(0.45, 0.4, base + 0.6, m.estanho);
+        adicionar(perna, pd.x, -pd.y, (base + 0.6) / 2);
+      }
+      break;
+    }
+    case 'to220': {
+      const total = z >= 6 ? z : 15;
+      const pernas3 = total * 0.2;
+      const corpoAltura = (total - pernas3) * 0.58;
+      const abaAltura = total - pernas3;
+      const largura = Math.max(l, a);
+      const profundidade = Math.min(l, a);
+      const sub = new THREE.Group();
+      const corpo = fab.arredondada(largura, profundidade * 0.78, corpoAltura, 0.25, fab.cor(c.cor ?? '#1b1b1d', 0, 0.5));
+      corpo.position.set(0, -profundidade * 0.11, pernas3 + corpoAltura / 2);
+      sub.add(corpo);
+      const forma = new THREE.Shape();
+      forma.moveTo(-largura / 2, 0);
+      forma.lineTo(largura / 2, 0);
+      forma.lineTo(largura / 2, abaAltura);
+      forma.lineTo(-largura / 2, abaAltura);
+      forma.lineTo(-largura / 2, 0);
+      const furo = new THREE.Path();
+      furo.absarc(0, corpoAltura + (abaAltura - corpoAltura) * 0.5, Math.min(1.8, largura * 0.18), 0, Math.PI * 2, true);
+      forma.holes.push(furo);
+      const geoAba = fab.guardar(new THREE.ExtrudeGeometry(forma, { depth: profundidade * 0.29, bevelEnabled: false, curveSegments: 28 }));
+      geoAba.rotateX(Math.PI / 2);
+      const aba = new THREE.Mesh(geoAba, m.estanho);
+      aba.castShadow = true;
+      aba.receiveShadow = true;
+      aba.position.set(0, profundidade / 2, pernas3);
+      sub.add(aba);
+      if (c.rotulo) {
+        const rot = fab.rotulo(c.rotulo, '#cfcfcf', largura * 0.82, corpoAltura * 0.3);
+        rot.rotation.x = Math.PI / 2;
+        rot.position.set(0, -profundidade * 0.5 - 0.012, pernas3 + corpoAltura * 0.55);
+        sub.add(rot);
+      }
+      sub.rotation.z = horizontal ? 0 : Math.PI / 2;
+      adicionar(sub, cx, cy, 0);
+      for (const pd of f.pads) {
+        const perna = fab.caixa(0.8, 0.5, pernas3 + 0.4, m.estanho);
+        adicionar(perna, pd.x, -pd.y, (pernas3 + 0.4) / 2);
+      }
+      break;
+    }
+    case 'ldr': {
+      const raio = menor / 2;
+      const topo = fab.guardar(new THREE.MeshPhysicalMaterial({ map: fab.textura('ldr', ldrCanvas), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05 }));
+      const lado = fab.cor('#d9c7a4', 0, 0.6);
+      const disco = fab.cilindro(raio, Math.min(2, z * 0.7), [lado, topo, lado], 40);
+      const alto = Math.max(0.6, z - Math.min(2, z * 0.7));
+      adicionar(disco, cx, cy, alto + Math.min(2, z * 0.7) / 2);
+      for (const pd of f.pads) {
+        const perna = fab.cilindro(0.25, alto + 0.2, m.estanho, 10);
+        adicionar(perna, pd.x, -pd.y, (alto + 0.2) / 2);
+      }
       break;
     }
     case 'diodo-smd': {
@@ -649,6 +761,23 @@ export const construirModelo = (f: Footprint, p: ProjetoPcb, fab: Fabrica): THRE
     case 'texto':
       break;
   }
+  if (COM_FILETE.has(f.modelo)) {
+    const tht = f.pads.filter((pd) => pd.furo > 0);
+    const primeiro = tht[0];
+    if (primeiro) {
+      const raio = Math.min(primeiro.l, primeiro.a) * 0.46;
+      const pino = Math.max(0.22, primeiro.furo * 0.42);
+      const perfil = [new THREE.Vector2(raio, 0), new THREE.Vector2(raio * 0.84, 0.05), new THREE.Vector2(raio * 0.62, 0.16), new THREE.Vector2(pino * 1.45, 0.38), new THREE.Vector2(pino * 1.12, 0.62), new THREE.Vector2(pino, 0.7)];
+      const geo = new THREE.LatheGeometry(perfil, 18);
+      geo.rotateX(Math.PI / 2);
+      const filetes = fab.instancias(geo, m.estanho, tht.map((pd) => [pd.x, -pd.y, 0] as const));
+      filetes.castShadow = false;
+      filetes.userData.filete = true;
+      g.add(filetes);
+    }
+  }
   g.userData = { fp: f.indice, parte: f.parte, altura: z };
   return g;
 };
+
+const COM_FILETE: ReadonlySet<Footprint['modelo']> = new Set(['resistor-tht', 'diodo-tht', 'led-tht', 'eletrolitico', 'to92', 'to220', 'ldr', 'barra', 'femea', 'borne', 'trimpot', 'cristal', 'transdutor', 'caixa', 'dip', 'chave', 'transformador']);

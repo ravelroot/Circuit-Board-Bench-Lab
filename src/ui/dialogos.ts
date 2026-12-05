@@ -3,11 +3,19 @@ import { LABORATORIOS } from '../dados/laboratorios';
 import { placaPorId, PLACAS } from '../dados/placas';
 import type { Rota } from '../app/estado';
 import { nomeCategoria, tr, ui, type ChaveTexto } from '../i18n/textos';
+import { CALCULADORAS } from '../dados/estudo/calculadoras';
+import { FICHAS } from '../dados/estudo/componentes';
+import { GLOSSARIO } from '../dados/estudo/glossario';
+import { TRILHA } from '../dados/estudo/trilha';
 import { h, trocar } from './dom';
 import { icone } from './icones';
 
+type TipoResultado = 'placa' | 'lab' | 'ficha' | 'termo' | 'calculadora' | 'modulo';
+
+const ROTULO_TIPO: Record<TipoResultado, ChaveTexto> = { placa: 'tipoPlaca', lab: 'tipoLab', ficha: 'tipoFicha', termo: 'tipoTermo', calculadora: 'tipoCalculadora', modulo: 'tipoModulo' };
+
 interface Resultado {
-  readonly tipo: 'placa' | 'lab';
+  readonly tipo: TipoResultado;
   readonly titulo: string;
   readonly detalhe: string;
   readonly alvo: string;
@@ -26,6 +34,26 @@ const indice = (): { r: Resultado; chave: string; titulo: string }[] => [
     r: { tipo: 'lab' as const, titulo: tr(l.titulo), detalhe: tr(l.resumo), alvo: placaPorId(l.placa)?.nome ?? l.placa, rota: { pagina: 'lab' as const, placa: l.placa, lab: l.id } },
     chave: normalizar([l.titulo.pt, l.titulo.en, l.resumo.pt, l.resumo.en, l.id, l.placa].join(' ')),
     titulo: normalizar([l.titulo.pt, l.titulo.en, l.id].join(' ')),
+  })),
+  ...TRILHA.map((m) => ({
+    r: { tipo: 'modulo' as const, titulo: tr(m.titulo), detalhe: tr(m.resumo), alvo: ui('moduloN', { n: m.numero }), rota: { pagina: 'estudo' as const, placa: null, lab: null, extra: m.id } },
+    chave: normalizar([m.titulo.pt, m.titulo.en, m.resumo.pt, m.resumo.en, m.id].join(' ')),
+    titulo: normalizar([m.titulo.pt, m.titulo.en].join(' ')),
+  })),
+  ...FICHAS.map((f) => ({
+    r: { tipo: 'ficha' as const, titulo: tr(f.nome), detalhe: tr(f.resumo), alvo: ui('fichasTitulo'), rota: { pagina: 'componentes' as const, placa: null, lab: null, extra: f.id } },
+    chave: normalizar([f.nome.pt, f.nome.en, f.resumo.pt, f.resumo.en, f.sigla, f.id].join(' ')),
+    titulo: normalizar([f.nome.pt, f.nome.en, f.id].join(' ')),
+  })),
+  ...CALCULADORAS.map((c) => ({
+    r: { tipo: 'calculadora' as const, titulo: tr(c.titulo), detalhe: tr(c.resumo), alvo: ui('calculadorasTitulo'), rota: { pagina: 'calculadoras' as const, placa: null, lab: null, extra: c.id } },
+    chave: normalizar([c.titulo.pt, c.titulo.en, c.resumo.pt, c.resumo.en, c.id].join(' ')),
+    titulo: normalizar([c.titulo.pt, c.titulo.en].join(' ')),
+  })),
+  ...GLOSSARIO.map((g) => ({
+    r: { tipo: 'termo' as const, titulo: tr(g.termo), detalhe: tr(g.definicao), alvo: ui('glossarioTitulo'), rota: { pagina: 'glossario' as const, placa: null, lab: null, extra: g.id } },
+    chave: normalizar([g.termo.pt, g.termo.en, g.definicao.pt, g.definicao.en, g.id].join(' ')),
+    titulo: normalizar([g.termo.pt, g.termo.en, g.id].join(' ')),
   })),
 ];
 
@@ -67,7 +95,7 @@ export const montarBusca = (ctx: Contexto): HTMLDialogElement => {
           h(
             'button',
             { type: 'button', onclick: () => abrir(r), onmousemove: () => { if (selecionado !== i) { selecionado = i; desenhar(); } } },
-            h('span', { class: `busca-tipo tipo-${r.tipo}` }, r.tipo === 'placa' ? ui('tipoPlaca') : ui('tipoLab')),
+            h('span', { class: `busca-tipo tipo-${r.tipo}` }, ui(ROTULO_TIPO[r.tipo])),
             h('b', {}, r.titulo),
             h('span', {}, r.detalhe),
             h('small', {}, r.alvo),
@@ -128,6 +156,7 @@ const ATALHOS: readonly (readonly [readonly string[], ChaveTexto])[] = [
   [['P'], 'atalhoCatalogo'],
   [['B'], 'atalhoBancada'],
   [['Q'], 'atalhoQuiz'],
+  [['A'], 'atalhoEstudo'],
   [['M'], 'atalhoMontar'],
   [['O'], 'atalhoLofi'],
   [[',', '.'], 'atalhoPlaca'],

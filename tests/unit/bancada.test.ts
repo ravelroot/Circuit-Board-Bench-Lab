@@ -43,17 +43,18 @@ describe('bancada', () => {
 });
 
 describe('progresso salvo', () => {
-  const validar = { peca: (id: string) => id === 'rc522', lab: (id: string) => id === 'ola', passos: () => 4 };
+  const validar = { peca: (id: string) => id === 'rc522', lab: (id: string) => id === 'ola', passos: () => 4, etapa: (id: string) => id === 'fundamentos-ohm' };
 
   it('descarta ids desconhecidos, duplicados e passos fora do intervalo', () => {
-    const lido = lerProgresso({ bancada: ['rc522', 'rc522', 'x', 3], feitos: ['ola', '<script>'], passos: { ola: [3, 1, 1, 9, -1, 'a'], intruso: [0] } }, validar);
+    const lido = lerProgresso({ bancada: ['rc522', 'rc522', 'x', 3], feitos: ['ola', '<script>'], passos: { ola: [3, 1, 1, 9, -1, 'a'], intruso: [0] }, estudo: ['fundamentos-ohm', 'fundamentos-ohm', 'falso', 7] }, validar);
     expect(lido.bancada).toEqual(['rc522']);
+    expect(lido.estudo).toEqual(['fundamentos-ohm']);
     expect(lido.feitos).toEqual(['ola']);
     expect(lido.passos).toEqual({ ola: [1, 3] });
   });
 
   it('aguenta lixo sem quebrar', () => {
-    expect(lerProgresso({ bancada: 'x', passos: [1, 2] }, validar)).toEqual({ bancada: [], feitos: [], passos: {} });
+    expect(lerProgresso({ bancada: 'x', passos: [1, 2] }, validar)).toEqual({ bancada: [], feitos: [], estudo: [], passos: {} });
   });
 });
 

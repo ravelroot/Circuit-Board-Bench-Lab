@@ -46,12 +46,17 @@ const rectSilk = (r: Retangulo, folga: number): Segmento[] => {
 
 const MODULARES: ReadonlySet<Categoria> = new Set(['modulo', 'sensor', 'energia']);
 
+const TO220 = /^(LM78|L78|78\d\d|LM317|LM338|LM1084|TIP\d|IRF|IRL|BD\d|MJE|D44)/;
+const TO92 = /^(BC[35]\d\d|2N\d{4}|TL431|LM35|78L|BS170|PN2222)/;
+
 export const classificar = (c: Componente, placa: Placa): Modelo => {
   const menor = Math.min(c.l, c.a);
   const maior = Math.max(c.l, c.a);
   const razao = maior / Math.max(menor, 0.01);
   switch (c.forma) {
     case 'chip':
+      if (TO220.test(c.rotulo ?? '')) return 'to220';
+      if (TO92.test(c.rotulo ?? '') && maior <= 6 && c.z >= 3) return 'to92';
       if (c.z >= 8) return 'caixa';
       if (c.z >= 3 && (razao >= 2.2 || (c.z >= 3.5 && menor <= 10))) return 'dip';
       if (maior <= 3.6) return 'sot';
@@ -106,6 +111,7 @@ export const classificar = (c: Componente, placa: Placa): Modelo => {
     case 'chave':
       return 'chave';
     case 'sensor':
+      if (/^(LDR|GL55)/i.test(c.rotulo ?? '')) return 'ldr';
       return c.z > 0.5 ? 'transdutor' : 'pads';
     case 'pcb':
       return 'submodulo';
@@ -124,7 +130,7 @@ const PREFIXO: Record<Modelo, string> = {
   qfn: 'U', qfp: 'U', soic: 'U', sot: 'U', dip: 'U', bga: 'U', blindagem: 'U', caixa: 'K', conector: 'J', botao: 'SW', 'led-smd': 'D', 'led-tht': 'D',
   barra: 'J', femea: 'J', slot: 'J', eletrolitico: 'C', mlcc: 'C', 'resistor-smd': 'R', 'resistor-tht': 'R', cristal: 'Y', dissipador: 'HS',
   bateria: 'BT', borne: 'J', trimpot: 'RV', indutor: 'L', soquete: 'U', ventoinha: 'FAN', transformador: 'T', camera: 'U', tela: 'DS',
-  'diodo-smd': 'D', 'diodo-tht': 'D', chave: 'SW', transdutor: 'LS', submodulo: 'U', fpc: 'J', cabo: 'W', antena: 'AE', pads: 'J', texto: '',
+  'diodo-smd': 'D', 'diodo-tht': 'D', chave: 'SW', transdutor: 'LS', to92: 'Q', to220: 'Q', ldr: 'R', submodulo: 'U', fpc: 'J', cabo: 'W', antena: 'AE', pads: 'J', texto: '',
 };
 
 const dim = (v: number): string => (Math.round(v * 10) / 10).toString();
@@ -166,6 +172,9 @@ const biblioteca = (m: Modelo, c: Componente, pads: number): string => {
     case 'diodo-tht': return 'Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal';
     case 'chave': return 'Button_Switch_THT:SW_Slide_1P2T';
     case 'transdutor': return 'Buzzer_Beeper:Transducer_16mm';
+    case 'to92': return 'Package_TO_SOT_THT:TO-92_Inline';
+    case 'to220': return 'Package_TO_SOT_THT:TO-220-3_Vertical';
+    case 'ldr': return 'OptoDevice:R_LDR_5.1x4.3mm_P3.4mm_Vertical';
     case 'submodulo': return `Module:Module_${d}_Castellated`;
     case 'fpc': return 'Connector_FFC-FPC:FPC_Flex';
     case 'cabo': return 'Wire:Cable_Bundle';
@@ -178,6 +187,7 @@ const biblioteca = (m: Modelo, c: Componente, pads: number): string => {
 const VALOR_PADRAO: Partial<Record<Modelo, string>> = {
   'led-smd': 'LED', 'led-tht': 'LED', mlcc: '100nF', 'resistor-smd': '10k', 'resistor-tht': '1k', eletrolitico: '100uF', cristal: 'Crystal', indutor: '10uH',
   'diodo-smd': 'SS34', 'diodo-tht': '1N4007', botao: 'SW_Push', trimpot: '10k', bateria: 'CR2032', borne: 'Screw_Terminal', barra: 'Conn_01', femea: 'Conn_01',
+  to92: 'BC548', to220: 'LM7805', ldr: 'LDR',
   dissipador: 'Heatsink', antena: 'Antenna', caixa: 'SRD-05VDC-SL-C', slot: 'Slot', conector: 'Conn', transformador: 'Transformer', chave: 'SW_Slide', transdutor: 'Transducer',
 };
 
@@ -359,6 +369,18 @@ const gerarPads = (m: Modelo, c: Componente, placa: Placa): { pads: Pad[]; matri
       };
     case 'chave':
       return { pads: horizontal ? filaPads(x + l / 2 - 2.54, y + a / 2, 3, 2.54, 1, 0, 1.5, 1.5, 'redondo', 0.9) : filaPads(x + l / 2, y + a / 2 - 2.54, 3, 2.54, 0, 1, 1.5, 1.5, 'redondo', 0.9), matrizes };
+    case 'to92':
+    case 'to220': {
+      const passo = m === 'to92' ? 1.27 : 2.54;
+      const d = m === 'to92' ? 1.05 : 1.9;
+      const furo = m === 'to92' ? 0.6 : 1.1;
+      const cx = x + l / 2;
+      const cy = y + a / 2;
+      const pads = horizontal ? filaPads(cx - passo, cy, 3, passo, 1, 0, d, d * (m === 'to92' ? 1.4 : 1.2), 'oval', furo) : filaPads(x + l / 2, y + a / 2 - passo, 3, passo, 0, 1, d * 1.2, d, 'oval', furo);
+      return { pads: [{ ...pads[0]!, forma: 'retangulo' }, ...pads.slice(1)], matrizes };
+    }
+    case 'ldr':
+      return { pads: horizontal ? filaPads(x + l / 2 - 1.7, y + a / 2, 2, 3.4, 1, 0, 1.5, 1.5, 'redondo', 0.7) : filaPads(x + l / 2, y + a / 2 - 1.7, 2, 3.4, 0, 1, 1.5, 1.5, 'redondo', 0.7), matrizes };
     case 'transdutor':
       return { pads: [{ numero: '1', x: x + l / 2 - 3, y: y + a / 2, l: 1.8, a: 1.8, forma: 'retangulo', furo: 0.9 }, { numero: '2', x: x + l / 2 + 3, y: y + a / 2, l: 1.8, a: 1.8, forma: 'redondo', furo: 0.9 }], matrizes };
     case 'pads':

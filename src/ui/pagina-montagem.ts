@@ -24,7 +24,7 @@ import { icone } from './icones';
 import { construirCena } from './kicad/cena';
 import { bandeja, carretel, em, ferroDeSolda, tapete, tapeteAntiestatico } from './cena3d/objetos';
 import { criarContorno, criarFumaca, criarOnda, novoVoo, noVoo, type Voo } from './cena3d/movimento';
-import { amortecer, montarPalco } from './cena3d/palco';
+import { amortecer, easeOut, montarPalco } from './cena3d/palco';
 import { criarRealce, parteNoPonto } from './cena3d/realce';
 
 const CHAVE_RECORDES = 'rumo:montagem';
@@ -216,6 +216,56 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
   }
   const indicesModelo = new Map(pecas.map((p) => [p.parte, p.indices.map((i) => cena.projeto.footprints.findIndex((f) => f.indice === i)).filter((k) => k >= 0)]));
 
+  interface Solda {
+    readonly malhas: THREE.Mesh[];
+    readonly base: THREE.Material | THREE.Material[];
+    desde: number;
+    quente: THREE.MeshStandardMaterial | null;
+  }
+  const soldas = new Map<string, Solda>();
+  for (const p of pecas) {
+    const malhas = (indicesModelo.get(p.parte) ?? []).flatMap((k) => cena.modelos[k]?.children.filter((c): c is THREE.Mesh => c instanceof THREE.Mesh && c.userData.filete === true) ?? []);
+    const primeira = malhas[0];
+    if (!primeira) continue;
+    for (const m of malhas) m.visible = false;
+    soldas.set(p.parte, { malhas, base: primeira.material, desde: 0, quente: null });
+  }
+  const esfriar = (s: Solda): void => {
+    for (const m of s.malhas) m.material = s.base;
+    s.quente?.dispose();
+    s.quente = null;
+  };
+  const animarSolda = (parte: string, soldada: boolean, agora: number): boolean => {
+    const s = soldas.get(parte);
+    if (!s) return false;
+    if (!soldada) {
+      if (s.desde) {
+        s.desde = 0;
+        esfriar(s);
+        for (const m of s.malhas) m.visible = false;
+      }
+      return false;
+    }
+    if (!s.desde) {
+      s.desde = agora;
+      const base = Array.isArray(s.base) ? s.base[0] : s.base;
+      if (base instanceof THREE.MeshStandardMaterial) {
+        s.quente = base.clone();
+        s.quente.emissive.set('#ff6a1a');
+        for (const m of s.malhas) m.material = s.quente;
+      }
+    }
+    const t = (agora - s.desde) / 1500;
+    const subida = easeOut(Math.min(1, (agora - s.desde) / 320));
+    for (const m of s.malhas) {
+      m.visible = true;
+      m.scale.set(1, 1, Math.max(0.02, subida));
+    }
+    if (s.quente) s.quente.emissiveIntensity = 1.8 * Math.pow(Math.max(0, 1 - t), 2);
+    if (t >= 1 && s.quente) esfriar(s);
+    return t < 1;
+  };
+
   const centro3 = new THREE.Vector3();
   const tmp = new THREE.Vector3();
   const aplicar3d = (p: PecaKit, m: Movel, escala: number): void => {
@@ -331,6 +381,7 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
         mais = true;
       }
       aplicar3d(p, m, escala);
+      if (animarSolda(p.parte, estado === 'soldada', agora)) mais = true;
       m.atual.z -= m.elevar;
       m.atual.x -= tremorX;
     }
@@ -821,6 +872,7 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
       window.clearTimeout(toastId);
       for (const t of temporizadores) window.clearTimeout(t);
       realce.apagar();
+      for (const solda of soldas.values()) esfriar(solda);
       palco.destruir();
       cena.descartar();
     },

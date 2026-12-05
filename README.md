@@ -5,7 +5,7 @@
 <h1 align="center">Rumo<br><sub><sup><sup><sub>Copyright (©) 2026 Erik Pimenta</sub></sup></sup></sub></h1>
 
 <p align="center">
-  Bancada de eletrônica interativa com 132 placas e circuitos, do ESP32 à placa-mãe. Cada placa abre numa vitrine 3D sobre a mesa, com rótulos e o jogo "Ache a peça", e pode ser montada peça a peça num kit com bandeja e ferro de solda. A bancada virtual junta oito placas e onze módulos numa mesa 3D, liga fios de pino a pino e roda dez missões com passos, código e monitor serial. Há ainda um quiz, a comparação de duas placas lado a lado e música lofi gerada no navegador. As placas também aparecem como no KiCad: um visualizador 3D realista em WebGL, com cobre, máscara de solda, serigrafia, trilhas e componentes modelados, e um editor de PCB técnico em 2D, com as camadas F.Cu, B.Cu, F.Silkscreen, F.Courtyard, F.Fab e Edge.Cuts, painel de aparência e propriedades de cada footprint. Cada placa gira nos três eixos (X, Y e Z), troca de vista, separa as peças numa vista explodida e identifica as 921 partes do catálogo, dizendo o que é cada uma e para que serve. As placas com laboratórios trazem o inventário da bancada, que mostra o que dá para montar com as peças que você tem, e 25 labs com explicação, fiação animada fio a fio, comandos prontos para copiar, passos que ficam salvos, prévia em simulador e código. São 16 simuladores, do monitor serial ao radar Bluetooth, ao sintetizador com som no navegador e aos LEDs de POST de uma placa-mãe. Tudo em português e inglês, com tema claro e escuro, quatro paletas de cores (Rumo, Bento, Sonda e Nexo), busca e atalhos de teclado. A interface segue um desenho editorial, sem zoom fixo, com títulos em serifa, vitrine e montagem em tela cheia e um painel de Ajustes único, e o 3D escolhe sozinho a melhor qualidade que o aparelho aguenta sem travar. Roda inteiro no navegador, sem servidor, com o three.js como única biblioteca de código em produção e fontes servidas pelo próprio site.<br>
+  Bancada de eletrônica interativa com 138 placas e circuitos, do ESP32 à placa-mãe, e uma área de Estudo que ensina eletrônica do zero: uma trilha de nove módulos com aulas curtas, 14 fichas de componentes com símbolo e modelo 3D, um glossário com 99 termos e nove calculadoras. Cada placa abre numa vitrine 3D sobre a mesa, com rótulos e o jogo "Ache a peça", e pode ser montada peça a peça num kit com bandeja e ferro de solda. A bancada virtual junta oito placas e onze módulos numa mesa 3D, liga fios de pino a pino e roda dez missões com passos, código e monitor serial. Há ainda um quiz, a comparação de duas placas lado a lado e música lofi gerada no navegador. As placas também aparecem como no KiCad: um visualizador 3D realista em WebGL, com cobre, máscara de solda, serigrafia, trilhas e componentes modelados, e um editor de PCB técnico em 2D, com as camadas F.Cu, B.Cu, F.Silkscreen, F.Courtyard, F.Fab e Edge.Cuts, painel de aparência e propriedades de cada footprint. Cada placa gira nos três eixos (X, Y e Z), troca de vista, separa as peças numa vista explodida e identifica as 955 partes do catálogo, dizendo o que é cada uma e para que serve. As placas com laboratórios trazem o inventário da bancada, que mostra o que dá para montar com as peças que você tem, e 31 labs com explicação, fiação animada fio a fio, comandos prontos para copiar, passos que ficam salvos, prévia em simulador e código. São 16 simuladores, do monitor serial ao radar Bluetooth, ao sintetizador com som no navegador e aos LEDs de POST de uma placa-mãe. Tudo em português e inglês, com tema claro e escuro, quatro paletas de cores (Rumo, Bento, Sonda e Nexo), busca e atalhos de teclado. A interface segue um desenho editorial, sem zoom fixo, com títulos em serifa, vitrine e montagem em tela cheia e um painel de Ajustes único, e o 3D escolhe sozinho a melhor qualidade que o aparelho aguenta sem travar. Roda inteiro no navegador, sem servidor, com o three.js como única biblioteca de código em produção e fontes servidas pelo próprio site.<br>
   Pronto para usar no navegador.
 </p>
 
@@ -19,11 +19,32 @@
 
 ---
 
-> **Manual completo:** [`Manual-Rumo.pdf`](Manual-Rumo.pdf) explica a instalação, a publicação no GitHub Pages, cada parte da interface (cabeçalho e Ajustes, catálogo, ficha técnica, bancada, vitrine 3D, montagem com solda, bancada virtual e as dez missões, quiz, comparação, visualizador 3D e editor de PCB no estilo KiCad, mapa de labs e as seis abas de um lab), os 16 simuladores, a arquitetura do código, o gerador de projetos de PCB, o renderizador 3D em WebGL e a qualidade adaptativa, o formato de dados de uma placa e de um lab, como adicionar uma placa nova, os testes, a segurança e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Rumo.pdf)).
+> **Manual completo:** [`Manual-Rumo.pdf`](Manual-Rumo.pdf) explica a instalação, a publicação no GitHub Pages, cada parte da interface (cabeçalho e Ajustes, área de Estudo com trilha, fichas, glossário e calculadoras, catálogo, ficha técnica, bancada, vitrine 3D, montagem com solda, bancada virtual e as dez missões, quiz, comparação, visualizador 3D e editor de PCB no estilo KiCad, mapa de labs e as seis abas de um lab), os 16 simuladores, a arquitetura do código, o gerador de projetos de PCB, o renderizador 3D em WebGL e a qualidade adaptativa, o formato de dados de uma placa e de um lab, como adicionar uma placa nova, os testes, a segurança e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Rumo.pdf)).
 
-> **Banco de dados:** [`Banco-de-Dados-Rumo.pdf`](Banco-de-Dados-Rumo.pdf) traz a sugestão de arquitetura para quando o catálogo sair dos arquivos TypeScript e passar para um banco, com contas e progresso sincronizado: o diagrama de relacionamentos, todas as tabelas com campos, tipos, chaves e restrições (inclusive footprints, pads, trilhas e vias do projeto de PCB, módulos, pinagem e missões da bancada virtual, mesas salvas, recordes de montagem e resultados do quiz), os índices, as decisões (PostgreSQL, textos bilíngues, geometria em JSONB, versões publicadas), os fluxos de dados, a operação e como escalar (cópia em [`docs/`](docs/Banco-de-Dados-Rumo.pdf)).
+> **Banco de dados:** [`Banco-de-Dados-Rumo.pdf`](Banco-de-Dados-Rumo.pdf) traz a sugestão de arquitetura para quando o catálogo sair dos arquivos TypeScript e passar para um banco, com contas e progresso sincronizado: o diagrama de relacionamentos, todas as tabelas com campos, tipos, chaves e restrições (inclusive footprints, pads, trilhas e vias do projeto de PCB, módulos, pinagem e missões da bancada virtual, mesas salvas, recordes de montagem, resultados do quiz e o conteúdo e o progresso da trilha de estudo), os índices, as decisões (PostgreSQL, textos bilíngues, geometria em JSONB, versões publicadas), os fluxos de dados, a operação e como escalar (cópia em [`docs/`](docs/Banco-de-Dados-Rumo.pdf)).
 
-> **Versão 1.7.0 (Atual):** a interface foi **redesenhada** e o **zoom fixo de 75% saiu**: texto, botões e painéis voltam ao tamanho real, confortáveis de ler, e o zoom do navegador volta a ser só seu. O visual agora é **editorial**: títulos em serifa (Newsreader), texto em Inter, rótulos em IBM Plex Mono, seções numeradas ("01 —— Bancada") com uma lista de recursos ao lado e muito espaço em branco. As **laterais** e a **barra de status** saíram; no lugar, um cabeçalho limpo com o logo, o menu **Placas, Bancada, Lição, Quiz e Comparar** sublinhado, o botão **Lofi**, a busca e um painel único de **Ajustes** (tema, paleta, idioma, **qualidade 3D**, atalhos e código-fonte), além de um rodapé discreto. A **vitrine 3D** ocupa a tela inteira, com o cabeçalho flutuando por cima; a **montagem com solda** também, com o painel do kit sobre a cena e a câmera centrada no espaço livre; e a **bancada virtual** ganhou a barra em duas linhas (**Missões** e o título da missão em cima, as ações embaixo). As seções aparecem com um **deslizar suave** ao rolar. No 3D, a **qualidade se adapta ao aparelho**: texturas até 4.096 px e sombras de 4.096 px numa GPU dedicada, valores menores em aparelhos modestos, **resolução dinâmica** que só baixa enquanto a cena se mexe e volta nítida quando para, sombras recalculadas só quando algo se move, pausa quando a cena sai da tela, o visualizador KiCad montado só ao chegar perto, a grade da mesa em ladrilho nítido, cores com **tone mapping neutro** e as **miniaturas guardadas no navegador** (IndexedDB, em WebP), que aparecem na hora na segunda visita. Também foi corrigido o menu que continuava no idioma anterior depois de trocar de língua.
+> **Versão 1.8.0 (Atual):** o Rumo ganha uma área de **Estudo** (`#/estudo`, menu **Estudo** ou tecla `A`) para aprender eletrônica do zero. A **trilha de aprendizado** tem **nove módulos**, de "Tensão, corrente e resistência" a "Computadores e PCs", cada um com uma aula curta, as ideias para lembrar e de cinco a nove etapas que levam às fichas, labs, placas, calculadoras, missões da bancada, ao glossário e ao quiz; são 65 etapas e cerca de 12 horas de conteúdo, com progresso salvo, anel de andamento, aviso ao concluir e o botão **Continue de onde parou**. As **14 fichas de componentes** (resistor, capacitor, indutor, diodo, LED, transistor bipolar, MOSFET, potenciômetro, LDR, botão, relé, regulador, cristal e buzzer) trazem o símbolo esquemático desenhado na hora, a **peça em 3D** para girar, como funciona, a fórmula, valores típicos, terminais, cuidados, como testar com o multímetro e onde ela aparece nas placas. O **glossário** tem 99 termos com filtro, índice de letras e ligações entre eles, e as **nove calculadoras** mostram a fórmula e o resultado na hora: lei de Ohm, potência, resistor para LED, divisor de tensão, código de cores de 4 e 5 faixas (nos dois sentidos), constante RC, NE555 astável, código de capacitor e autonomia de bateria. Entram **seis placas** (74HC595 com oito LEDs, ADS1115, PCF8574, teclado 4×4, RP2040-Zero e CAN MCP2515) e **seis labs** (DHT22 e debounce no Uno, registrador 74HC595, senha no teclado, ADC de 16 bits e arco-íris no RP2040-Zero). Nos **modelos 3D**, os resistores mostram o **código de cores do próprio valor**, transistores ganham corpo **TO-92** e reguladores e MOSFETs, **TO-220** com aba e furo, o LDR tem a trilha em zigue-zague, os LEDs têm a estrutura interna e a borda chanfrada e cada pino de furo passante ganha seu **filete de solda**; na montagem, a solda aparece só ao soldar, **brilha e esfria**. A navegação tem **transições suaves entre páginas**, barra de leitura, botão de voltar ao topo, link para pular ao conteúdo, um cartão de **boas-vindas** na primeira visita e a busca agora acha fichas, termos, calculadoras e módulos.
+
+<p align="center">
+  <img src="docs/images/tela-estudo.png" alt="Página de Estudo com o título editorial, o anel de progresso, o botão Continue de onde parou e os nove módulos da trilha">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-modulo.png" width="49%" alt="Módulo Tensão, corrente e resistência com a aula, as ideias para lembrar e a lista de etapas marcáveis">
+  <img src="docs/images/tela-ficha.png" width="49%" alt="Ficha do transistor bipolar com o símbolo esquemático, a peça em 3D com corpo TO-92 e o texto de como funciona">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-calculadoras.png" width="49%" alt="Calculadora de código de cores com o resistor desenhado, as faixas escolhidas e o valor lido">
+  <img src="docs/images/tela-glossario.png" width="49%" alt="Glossário com filtro, índice de letras e termos ligados entre si">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-pecas3d.png" width="49%" alt="Regulador LM7805 em TO-220 com aba e furo, capacitores eletrolíticos e filetes de solda em cada pino">
+  <img src="docs/images/tela-hc595.png" width="49%" alt="Placa nova com o registrador 74HC595, oito LEDs e resistores com o código de cores do valor">
+</p>
+
+> **Versão 1.7.0:** a interface foi **redesenhada** e o **zoom fixo de 75% saiu**: texto, botões e painéis voltam ao tamanho real, confortáveis de ler, e o zoom do navegador volta a ser só seu. O visual agora é **editorial**: títulos em serifa (Newsreader), texto em Inter, rótulos em IBM Plex Mono, seções numeradas ("01 —— Bancada") com uma lista de recursos ao lado e muito espaço em branco. As **laterais** e a **barra de status** saíram; no lugar, um cabeçalho limpo com o logo, o menu **Placas, Bancada, Lição, Quiz e Comparar** sublinhado, o botão **Lofi**, a busca e um painel único de **Ajustes** (tema, paleta, idioma, **qualidade 3D**, atalhos e código-fonte), além de um rodapé discreto. A **vitrine 3D** ocupa a tela inteira, com o cabeçalho flutuando por cima; a **montagem com solda** também, com o painel do kit sobre a cena e a câmera centrada no espaço livre; e a **bancada virtual** ganhou a barra em duas linhas (**Missões** e o título da missão em cima, as ações embaixo). As seções aparecem com um **deslizar suave** ao rolar. No 3D, a **qualidade se adapta ao aparelho**: texturas até 4.096 px e sombras de 4.096 px numa GPU dedicada, valores menores em aparelhos modestos, **resolução dinâmica** que só baixa enquanto a cena se mexe e volta nítida quando para, sombras recalculadas só quando algo se move, pausa quando a cena sai da tela, o visualizador KiCad montado só ao chegar perto, a grade da mesa em ladrilho nítido, cores com **tone mapping neutro** e as **miniaturas guardadas no navegador** (IndexedDB, em WebP), que aparecem na hora na segunda visita. Também foi corrigido o menu que continuava no idioma anterior depois de trocar de língua.
 
 <p align="center">
   <img src="docs/images/tela-vitrine.png" alt="Arduino Uno R3 na vitrine 3D em tela cheia, com o cabeçalho flutuando, os rótulos das partes, o cartão da entrada P4, a barra de vistas e o carrossel">
@@ -65,9 +86,12 @@
 - **Montagem com solda:** em `#/placa/montar`, as partes nomeadas da placa viram um kit, das mais baixas para as mais altas. Cada peça passa por **bandeja**, **na mão**, **ponteada** e **soldada**: tire da bandeja (a peça sai num arco e segue o cursor), encaixe na marcação pulsante (ela gruda quando você chega perto) e segure o clique para o ferro soldar, com anel de progresso, fumaça e brilho no fim. A câmera acompanha cada etapa sozinha. Há cronômetro, dica, colocar a próxima, modo **Desafio** (sem marcação e em qualquer ordem) e melhor tempo por placa. Componentes SMD pequenos já vêm soldados, como num kit de verdade.
 - **Bancada virtual:** em `#/bancada`, oito placas com pinagem real lida do próprio PCB e onze módulos em Saídas, Entradas, Sensores e Atuadores. Clique num pino e depois em outro para puxar um fio, com cor pela função (preto no GND, vermelho na alimentação). Passar o mouse mostra o nome e a função do pino. Arraste para mover (a peça sobe e desliza), `R` gira, `Delete` apaga, a seleção mostra uma pílula com Girar e Remover, o fio novo cresce de pino a pino e a cena gira devagar enquanto o programa roda. Há vista de cima, tela cheia, som e miniaturas 3D de todas as placas e módulos.
 - **Dez missões:** Olá, LED; Botão que acende; Dimmer com potenciômetro; Melodia no buzzer; Luz noturna; Varredura do servo; Régua ultrassônica; Termômetro DHT11; Arco-íris no LED RGB e Olá na tela OLED. Cada uma traz o circuito explicado, a lista de ligações conferida em tempo real com **Mostrar** no 3D, **Ligar para mim**, **Executar** com as saídas no 3D e o **monitor serial**, controles das entradas e o código. A construção livre roda uma demonstração em todo módulo bem ligado.
-- **Quiz e comparação:** dez perguntas tiradas das 132 placas (ou seis de uma placa só, em `#/quiz/placa`), com explicação e recorde, e a comparação de duas placas lado a lado (`#/comparar/a/b`) com a ficha técnica alinhada e as diferenças marcadas.
+- **Estudo:** em `#/estudo`, uma trilha de nove módulos do básico ao avançado (tensão e corrente, passivos, semicondutores, primeiros programas, sensores e atuadores, comunicação, sem fio, energia e computadores), cada um com aula curta, ideias para lembrar e etapas que levam ao conteúdo certo do Rumo. Cada etapa se marca à mão, as de lab se marcam ao concluir o lab, e o progresso fica salvo com o botão **Continue de onde parou**.
+- **Fichas de componentes:** em `#/componentes`, 14 componentes explicados com símbolo esquemático animado, peça em 3D numa plaquinha para girar, como funciona, fórmula com subscritos, valores típicos, terminais, cuidados, como testar com o multímetro, as placas onde aparecem e os termos relacionados. Cada ficha pode ser marcada como estudada, ter o link copiado ou ser impressa.
+- **Glossário e calculadoras:** em `#/glossario`, 99 termos de eletrônica com unidade, filtro, índice de letras e ligações; em `#/calculadoras`, nove calculadoras ao vivo (lei de Ohm, potência, resistor para LED na série E12, divisor de tensão, código de cores de 4 e 5 faixas nos dois sentidos, RC com curva de carga, NE555 astável com forma de onda, código de capacitor e autonomia de bateria).
+- **Quiz e comparação:** dez perguntas tiradas das 138 placas (ou seis de uma placa só, em `#/quiz/placa`), com explicação e recorde, e a comparação de duas placas lado a lado (`#/comparar/a/b`) com a ficha técnica alinhada e as diferenças marcadas.
 - **Lofi:** o botão Lofi do topo (ou a tecla `O`) toca uma batida lofi gerada na hora pelo Web Audio, sem arquivo de áudio.
-- **132 placas e circuitos em sete categorias:** 30 microcontroladores (das famílias Arduino, ESP32, Raspberry Pi Pico, STM32, nRF52, Teensy e outras), 10 computadores de placa única (Raspberry Pi 5, 4, 3B+, 3A+, CM4, Zero W e Zero 2 W, BeagleBone Black, Jetson Nano e Orange Pi 5), 16 peças de hardware de PC (placas-mãe ATX, Micro-ATX e Mini-ITX, placas de vídeo, SSDs, memórias, HD, rede, Wi-Fi, TPM, teclado e fonte), 25 módulos (motores, relés, telas, rádios, rede, cartão SD, relógio e áudio), 25 sensores (ambiente, gás, presença, luz, cor, distância, movimento, força, corrente e som), 12 módulos de energia (reguladores, conversores, carregadores, BMS, fonte da tomada, MOSFET e USB-C PD) e 14 circuitos de bancada (555, 7805, LM386, retificador, astável, 4017, LM358, LM3914, ponte H, fonte simétrica, LDR, termostato, meio somador e Schmitt trigger). A lista completa está em [As 132 placas e circuitos](#as-132-placas-e-circuitos).
+- **138 placas e circuitos em sete categorias:** 31 microcontroladores (das famílias Arduino, ESP32, Raspberry Pi Pico e RP2040, STM32, nRF52, Teensy e outras), 10 computadores de placa única (Raspberry Pi 5, 4, 3B+, 3A+, CM4, Zero W e Zero 2 W, BeagleBone Black, Jetson Nano e Orange Pi 5), 16 peças de hardware de PC (placas-mãe ATX, Micro-ATX e Mini-ITX, placas de vídeo, SSDs, memórias, HD, rede, Wi-Fi, TPM, teclado e fonte), 29 módulos (motores, relés, telas, rádios, rede, CAN, cartão SD, relógio, áudio, ADC de 16 bits, expansor de portas e teclado), 25 sensores (ambiente, gás, presença, luz, cor, distância, movimento, força, corrente e som), 12 módulos de energia (reguladores, conversores, carregadores, BMS, fonte da tomada, MOSFET e USB-C PD) e 15 circuitos de bancada (555, 7805, LM386, retificador, astável, 4017, LM358, LM3914, ponte H, fonte simétrica, LDR, termostato, meio somador, Schmitt trigger e registrador 74HC595). A lista completa está em [As 138 placas e circuitos](#as-138-placas-e-circuitos).
 - **Visualizador 3D no estilo KiCad:** cada placa é renderizada em WebGL com materiais físicos: FR-4 na borda, máscara de solda com o cobre aparecendo por baixo, pads em ouro (ENIG) ou estanho (HASL), serigrafia com as referências, furos, vias e componentes modelados (QFN, QFP, SOIC, DIP, BGA, blindagens, conectores, barras de pinos, eletrolíticos, cristais, dissipadores, slots, soquete LGA e outros), com luz de estúdio, reflexos e sombras. Há as vistas Topo, Base, Frente, Trás, Esquerda, Direita e Isométrica, camadas de Componentes, Serigrafia e Máscara, projeção ortográfica e o indicador de eixos. Arrastar gira nos eixos X e Z, `Shift` + arrastar gira no Y, e três controles deslizantes ajustam X, Y e Z em graus. Há giro automático, zoom (botões, `Ctrl` + roda ou pinça no celular), botão para centralizar e a vista explodida, que levanta as peças da placa com animação. Passar o mouse mostra a referência, o valor e a biblioteca do footprint.
 - **Editor de PCB no estilo KiCad:** a mesma placa em 2D técnico, com as cores do Pcbnew: F.Cu, B.Cu, F.Silkscreen, F.Courtyard, F.Fab e Edge.Cuts, zonas de cobre com isolamento, trilhas a 0°, 45° e 90°, vias, pads SMD e THT, furos de fixação e grade ajustável de 0,635 a 50,8 mm. O painel de aparência liga e desliga camadas e objetos (pads, vias, zonas, referências, valores, números dos pads e grade), o painel de propriedades mostra referência, valor, footprint, camada, posição, corpo, pads e montagem, e a barra de status acompanha o cursor em milímetros. Arrastar move a vista e `Ctrl` + roda ou pinça dá zoom.
 - **Peça a peça:** ao lado da placa, um cartão por parte diz **o que é** e **para que serve**, com linhas que ligam o cartão à peça na placa. Escolher um cartão ou clicar na peça, no 3D ou no editor de PCB, acende as duas e apaga o resto. Os cartões mostram também quais labs usam aquela parte.
@@ -108,7 +132,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-catalogo.png" width="49%" alt="Catálogo com as 132 placas e circuitos renderizados em 3D, em sete categorias">
+  <img src="docs/images/tela-catalogo.png" width="49%" alt="Catálogo com as 138 placas e circuitos renderizados em 3D, em sete categorias">
   <img src="docs/images/tela-celular.png" width="24%" alt="Pisca-pisca com NE555 na vitrine 3D no celular, com o menu numa segunda linha">
 </p>
 
@@ -133,11 +157,11 @@ A escolha fica salva neste navegador e é aplicada antes de a tela aparecer, sem
 
 ```mermaid
 flowchart LR
-    PLACAS["dados/placas<br/>132 placas: desenho,<br/>partes e ficha técnica"] --> PCB["pcb/gerador<br/>footprints, pads,<br/>trilhas, vias e zonas"]
+    PLACAS["dados/placas<br/>138 placas: desenho,<br/>partes e ficha técnica"] --> PCB["pcb/gerador<br/>footprints, pads,<br/>trilhas, vias e zonas"]
     PCB --> VISOR["Visualizador 3D<br/>WebGL, vistas, camadas<br/>e vista explodida"]
     PCB --> EDITOR["Editor de PCB<br/>SVG, camadas KiCad,<br/>aparência e propriedades"]
     EDITOR --> PAGINAS
-    LABS["dados/laboratorios<br/>25 labs: fiação, comandos,<br/>passos, prévia e código"] --> PAGINAS["Páginas<br/>catálogo, placa e lab"]
+    LABS["dados/laboratorios<br/>31 labs: fiação, comandos,<br/>passos, prévia e código"] --> PAGINAS["Páginas<br/>catálogo, placa e lab"]
     PECAS["dados/pecas<br/>peças da bancada"] --> PROG["Progresso<br/>bancada, situação<br/>e resumo"]
     PROG --> PAGINAS
     VISOR --> PAGINAS
@@ -151,13 +175,21 @@ flowchart LR
     PALCO --> MESA
     QUAL["cena3d/qualidade<br/>nível do aparelho, resolução<br/>dinâmica e sombras"] --> PALCO
     QUAL --> VISOR
+    ESTUDO["dados/estudo<br/>trilha, fichas, glossário<br/>e calculadoras"] --> PAGESTUDO["Estudo<br/>trilha, fichas com 3D,<br/>glossário e calculadoras"]
+    CALC["app/calculos<br/>Ohm, LED, cores,<br/>RC e NE555"] --> PAGESTUDO
+    PCB --> PAGESTUDO
+    LOJA --> PAGESTUDO
 ```
 
 | Parte | Responsabilidade |
 |---|---|
 | `src/dados/tipos.ts` | Contrato de uma placa (desenho, partes, ficha e temas), de um lab e das prévias |
-| `src/dados/placas` | As 132 placas, em arquivos por categoria e família, os atalhos de desenho (`formas.ts`) e o catálogo ordenado, com a placa inicial |
-| `src/dados/laboratorios` | Os 25 labs e as consultas por placa |
+| `src/dados/placas` | As 138 placas, em arquivos por categoria e família, os atalhos de desenho (`formas.ts`) e o catálogo ordenado, com a placa inicial |
+| `src/dados/laboratorios` | Os 31 labs, os comandos de gravação compartilhados e as consultas por placa |
+| `src/dados/estudo` | A trilha de nove módulos, as 14 fichas de componentes, o glossário com 99 termos, as nove calculadoras e a plaquinha 3D de cada ficha |
+| `src/app/calculos.ts` | Funções puras das calculadoras: séries E12 e E24, prefixos SI, lei de Ohm, LED, divisor, RC, NE555, código de cores e de capacitor e autonomia |
+| `src/app/estudo.ts` | Progresso da trilha: etapa feita, andamento por módulo e geral, próxima etapa e a rota de cada etapa |
+| `src/ui/estudo` | Símbolos esquemáticos em SVG, a peça em 3D, as calculadoras e a fórmula com subscritos |
 | `src/dados/pecas.ts` | As peças da bancada |
 | `src/app` | Estado com leitura validada do navegador (idioma, tema, paleta e qualidade 3D), aparência, rotas, placas vizinhas e cálculo da bancada |
 | `src/ui/cabecalho.ts` | Cabeçalho: logo que leva à página inicial, menu sublinhado, Lofi, busca e o painel Ajustes (tema, paleta, idioma, qualidade 3D, atalhos e código-fonte) |
@@ -218,12 +250,12 @@ Modificar, vender, redistribuir ou hospedar em outro endereço depende de autori
 
 ```bash
 npm run typecheck                 # TypeScript em modo estrito
-npm test                          # 1.263 testes unitários com Vitest
+npm test                          # 1.339 testes unitários com Vitest
 npx playwright install chromium
 npm run test:e2e                  # interface de ponta a ponta com Playwright
 ```
 
-Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e seguros para a rota, as sete categorias, cada uma com pelo menos dez placas, e a placa inicial), validam cada placa (textos nas duas línguas, toda parte com "o que é" e "para que serve", toda parte desenhada no 3D e todo componente dentro da placa), cada projeto de PCB (referências únicas no padrão do KiCad, bibliotecas, toda parte com footprint, pads, trilhas, vias e furos dentro da placa e trilhas só a 0°, 45° ou 90°), cada lab (placa, tema, partes e peças existentes, fiação, passos e código sem comentários), a bancada, o progresso salvo, as rotas, as placas vizinhas, os níveis de qualidade 3D e a resolução dinâmica, o kit de montagem de todas as placas (ordem, estados, Desafio, bandeja sem sobreposição), a pinagem das oito placas da bancada contra o PCB, as dez missões, a leitura segura da mesa salva e o quiz. Os testes de interface giram a placa nos três eixos no visualizador 3D, separam as peças, acendem uma parte no 3D e no editor de PCB, ligam e desligam camadas, percorrem o catálogo com as 132 placas, abrem placas novas no 3D, voltam para a página inicial pelo logo, marcam peças e passos, usam o monitor serial, andam pela fiação, testam busca, idioma e tema pelo teclado, trocam tema, paleta, idioma e qualidade 3D no painel Ajustes, conferem que não há zoom fixo, que a vitrine ocupa a tela com o cabeçalho flutuando e que o menu continua visível no celular, trocam a vista e os rótulos da vitrine, montam uma placa inteira com solda, trocam a placa da vitrine no mesmo palco 3D, abrem a lição pelo menu, ligam e executam uma missão na bancada virtual com o monitor serial e respondem o quiz e a comparação. O CI roda a auditoria de dependências, o TypeScript, os testes, o build e o Playwright a cada push.
+Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e seguros para a rota, as sete categorias, cada uma com pelo menos dez placas, e a placa inicial), validam cada placa (textos nas duas línguas, toda parte com "o que é" e "para que serve", toda parte desenhada no 3D e todo componente dentro da placa), cada projeto de PCB (referências únicas no padrão do KiCad, bibliotecas, toda parte com footprint, pads, trilhas, vias e furos dentro da placa e trilhas só a 0°, 45° ou 90°), cada lab (placa, tema, partes e peças existentes, fiação, passos e código sem comentários), a bancada, o progresso salvo, as rotas, as placas vizinhas, os níveis de qualidade 3D e a resolução dinâmica, o kit de montagem de todas as placas (ordem, estados, Desafio, bandeja sem sobreposição), a pinagem das oito placas da bancada contra o PCB, as dez missões, a leitura segura da mesa salva, o quiz, todas as calculadoras (séries comerciais, prefixos, código de cores ida e volta em sete décadas, RC, NE555 e código de capacitor), o conteúdo de estudo (fichas, glossário e trilha bilíngues e apontando só para o que existe, toda ficha e calculadora presente na trilha, a plaquinha 3D de cada ficha) e o progresso da trilha com suas rotas. Os testes de interface giram a placa nos três eixos no visualizador 3D, separam as peças, acendem uma parte no 3D e no editor de PCB, ligam e desligam camadas, percorrem o catálogo com as 138 placas, abrem placas novas no 3D, voltam para a página inicial pelo logo, marcam peças e passos, usam o monitor serial, andam pela fiação, testam busca, idioma e tema pelo teclado, trocam tema, paleta, idioma e qualidade 3D no painel Ajustes, conferem que não há zoom fixo, que a vitrine ocupa a tela com o cabeçalho flutuando e que o menu continua visível no celular, trocam a vista e os rótulos da vitrine, montam uma placa inteira com solda, trocam a placa da vitrine no mesmo palco 3D, abrem a lição pelo menu, ligam e executam uma missão na bancada virtual com o monitor serial e respondem o quiz e a comparação, marcam etapas da trilha e conferem o progresso salvo, abrem a ficha do resistor com símbolo, 3D e fórmula, usam as calculadoras de LED, Ohm, cores e capacitor, filtram o glossário, abrem os labs novos e conferem o cartão de boas-vindas. O CI roda a auditoria de dependências, o TypeScript, os testes, o build e o Playwright a cada push.
 
 ### Segurança
 
@@ -238,10 +270,11 @@ Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e 
 
 | Tecla | Ação |
 |---|---|
-| `Ctrl` + `K` ou `/` | Buscar placas, partes e labs |
+| `Ctrl` + `K` ou `/` | Buscar placas, partes, labs, fichas, termos e calculadoras |
 | `P` | Catálogo de placas |
 | `B` | Bancada virtual |
 | `Q` | Quiz |
+| `A` | Estudo: trilha, fichas, glossário e calculadoras |
 | `M` | Montar a placa aberta |
 | `O` | Tocar ou parar a música lofi |
 | `R` / `Delete` | Girar ou apagar a peça ou o fio selecionado (na bancada virtual) |
@@ -259,12 +292,12 @@ Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e 
 | `Esc` | Fechar a janela aberta, cancelar o fio em andamento ou sair da montagem |
 | `?` | Folha de atalhos |
 
-## As 132 placas e circuitos
+## As 138 placas e circuitos
 
 | Placa | Resumo | Categoria | Partes | Labs |
 |---|---|---|---|---|
 | [ESP32-S3 DevKitC-1](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/esp32-s3) | Microcontrolador de dois núcleos com Wi-Fi e Bluetooth LE, LED RGB e duas portas USB-C. | Microcontrolador | 8 | 9 |
-| [Arduino Uno R3](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/uno-r3) | A placa clássica de 5 V com o ATmega328P em soquete, perfeita para aprender. | Microcontrolador | 11 | 5 |
+| [Arduino Uno R3](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/uno-r3) | A placa clássica de 5 V com o ATmega328P em soquete, perfeita para aprender. | Microcontrolador | 11 | 7 |
 | [Raspberry Pi Pico](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/pico) | Placa barata com o RP2040 de dois núcleos, PIO programável e bordas castelladas. | Microcontrolador | 9 | 2 |
 | [Arduino Nano](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/nano) | O Uno em miniatura: mesmo ATmega328P, feito para encaixar na protoboard. | Microcontrolador | 8 | — |
 | [Arduino Mega 2560](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/mega2560) | O Arduino grande: 54 pinos digitais, 16 analógicos e quatro portas seriais. | Microcontrolador | 10 | — |
@@ -395,8 +428,14 @@ Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e 
 | [Termostato com LM393](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/termostato-lm393) | Um termistor e um comparador ligam uma saída quando a temperatura passa do ponto escolhido. | Circuito | 7 | — |
 | [Meio somador com portas lógicas](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/meio-somador) | Uma porta XOR e uma AND somam dois bits: o primeiro passo de toda calculadora. | Circuito | 7 | — |
 | [Antirrepique com Schmitt trigger 74HC14](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/schmitt-74hc14) | Um filtro RC e um inversor com histerese limpam o repique de um botão mecânico. | Circuito | 6 | — |
+| [Waveshare RP2040-Zero](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/rp2040-zero) | O RP2040 do Raspberry Pi Pico numa placa do tamanho de um selo, com USB-C e um LED RGB endereçável. | Microcontrolador | 8 | 1 |
+| [Conversor ADC de 16 bits ADS1115](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/ads1115) | Um conversor analógico-digital de 16 bits com ganho programável, lido por I²C. | Módulo | 4 | 1 |
+| [Expansor de portas I²C PCF8574](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/pcf8574) | Oito portas extras controladas por I²C; até oito módulos no mesmo barramento. | Módulo | 6 | — |
+| [Teclado matricial 4×4](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/teclado-4x4) | Dezesseis teclas organizadas em quatro linhas e quatro colunas, lidas com só oito pinos. | Módulo | 4 | 1 |
+| [Módulo CAN MCP2515](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/mcp2515) | Controlador CAN por SPI com transceptor TJA1050: a rede dos carros e máquinas industriais. | Módulo | 7 | — |
+| [Oito LEDs com registrador 74HC595](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/hc595) | Um registrador de deslocamento transforma três fios do microcontrolador em oito saídas, aqui ligadas a oito LEDs. | Circuito | 5 | 1 |
 
-## Os 25 laboratórios
+## Os 31 laboratórios
 
 | Lab | Placa | Tema | Fiação | Prévia | Código |
 |---|---|---|---|---|---|
@@ -425,6 +464,12 @@ Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e 
 | [Ajustar o pisca](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/ne555/ne555-pisca) | Pisca-pisca com NE555 | Circuito | — | Temporizador 555 | — |
 | [Quanto esquenta o 7805](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/lm7805/lm7805-fonte) | Fonte regulada com LM7805 | Circuito | — | Regulador linear | — |
 | [Sentido e velocidade](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/l298n/l298n-motor) | Ponte H L298N | Circuito | sim | Ponte H | sim |
+| [Temperatura e umidade](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/uno-r3/uno-dht22) | Arduino Uno R3 | Sensores | sim | Monitor serial | sim |
+| [Botão com debounce](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/uno-r3/uno-debounce) | Arduino Uno R3 | Início | sim | Monitor serial | sim |
+| [Oito LEDs com três fios](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/hc595/hc595-leds) | Oito LEDs com registrador 74HC595 | Registrador | sim | Monitor serial | sim |
+| [Senha no teclado 4×4](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/teclado-4x4/teclado-senha) | Teclado matricial 4×4 | Leitura | sim | Monitor serial | sim |
+| [Medir com 16 bits](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/ads1115/ads1115-leitura) | Conversor ADC de 16 bits ADS1115 | Medição | sim | Monitor serial | sim |
+| [Arco-íris no LED RGB](https://ravelroot.github.io/Circuit-Board-Bench-Lab/#/rp2040-zero/rp2040-arcoiris) | Waveshare RP2040-Zero | Início | — | REPL MicroPython | sim |
 
 ## Estrutura de pastas
 
@@ -433,8 +478,9 @@ src/
   app/                      estado, aparência, rotas, navegador de placas, cálculo da bancada, montagem, circuitos, pinagem e quiz
   css/                      estilo.css com tokens, layout editorial, janela KiCad, páginas, simuladores e responsivo; fontes.css
   dados/
-    placas/                 as 132 placas por categoria e família, formas.ts e o catálogo
-    laboratorios/           os 25 labs
+    placas/                 as 138 placas por categoria e família, formas.ts e o catálogo
+    laboratorios/           os 31 labs e os comandos de gravação
+    estudo/                 trilha, fichas, glossário, calculadoras e plaquinhas 3D
     pecas.ts                peças da bancada
     bancada3d.ts            placas, módulos e missões da bancada virtual
     tipos.ts                contrato de dados

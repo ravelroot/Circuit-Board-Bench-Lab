@@ -4,8 +4,18 @@ export interface Catalogo {
   readonly placa: (id: string) => boolean;
   readonly lab: (placa: string, lab: string) => boolean;
   readonly missao?: (id: string) => boolean;
+  readonly modulo?: (id: string) => boolean;
+  readonly ficha?: (id: string) => boolean;
+  readonly termo?: (id: string) => boolean;
+  readonly calculadora?: (id: string) => boolean;
   readonly inicial: string;
 }
+
+const ESTUDO = { estudo: 'modulo', componentes: 'ficha', glossario: 'termo', calculadoras: 'calculadora' } as const;
+
+type PaginaEstudo = keyof typeof ESTUDO;
+
+const ehPaginaEstudo = (v: string): v is PaginaEstudo => Object.hasOwn(ESTUDO, v);
 
 const limpar = (parte: string | undefined): string => (parte ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
 
@@ -14,6 +24,10 @@ export const lerRota = (hash: string, catalogo: Catalogo): Rota => {
   const [primeira, segunda, terceira] = partes;
   if (!primeira) return { pagina: 'placa', placa: catalogo.inicial, lab: null };
   if (primeira === 'placas') return { pagina: 'catalogo', placa: null, lab: null };
+  if (ehPaginaEstudo(primeira)) {
+    const valida = catalogo[ESTUDO[primeira]];
+    return { pagina: primeira, placa: null, lab: null, extra: segunda && valida?.(segunda) ? segunda : null };
+  }
   if (primeira === 'bancada') return { pagina: 'bancada', placa: null, lab: null, extra: segunda && catalogo.missao?.(segunda) ? segunda : null };
   if (primeira === 'quiz') return { pagina: 'quiz', placa: segunda && catalogo.placa(segunda) ? segunda : null, lab: null };
   if (primeira === 'comparar') {
@@ -33,6 +47,11 @@ export const caminho = (rota: Rota): string => {
       return rota.placa ? `#/quiz/${rota.placa}` : '#/quiz';
     case 'comparar':
       return rota.placa && rota.extra ? `#/comparar/${rota.placa}/${rota.extra}` : rota.placa ? `#/comparar/${rota.placa}` : '#/comparar';
+    case 'estudo':
+    case 'componentes':
+    case 'glossario':
+    case 'calculadoras':
+      return rota.extra ? `#/${rota.pagina}/${rota.extra}` : `#/${rota.pagina}`;
     case 'montagem':
       return rota.placa ? `#/${rota.placa}/montar` : '#/placas';
     case 'lab':

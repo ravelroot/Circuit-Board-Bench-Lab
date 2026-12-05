@@ -365,3 +365,28 @@ export const desenharPbr = (p: ProjetoPcb, pxmm: number): HTMLCanvasElement => {
   }
   return canvas;
 };
+
+export const ldrCanvas = (): HTMLCanvasElement => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  if (!g) return canvas;
+  g.fillStyle = '#e6d6b8';
+  g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#cfd3d8';
+  g.fillRect(28, 40, 200, 18);
+  g.fillRect(28, 198, 200, 18);
+  g.strokeStyle = '#b2482a';
+  g.lineWidth = 9;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(40, 62);
+  for (let i = 0; i < 9; i++) {
+    const x = 40 + i * 22;
+    g.lineTo(x, i % 2 ? 62 : 194);
+    g.lineTo(x + 22, i % 2 ? 62 : 194);
+  }
+  g.stroke();
+  return canvas;
+};

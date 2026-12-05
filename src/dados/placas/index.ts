@@ -14,6 +14,7 @@ import { EPAPER29, ILI9341, LCD1602, MAX7219, TM1637, WS2812_MATRIZ } from './te
 import { FT232RL, HC05, LORA_RA02, NIVEL_LOGICO, NRF24, W5500 } from './comunicacao';
 import { DFPLAYER, DS3231, MICROSD } from './perifericos';
 import { BH1750, BME280, DHT22, DS18B20, HCSR501, INMP441, KY037, MAX6675, MQ2, TCS34725, UMIDADE_SOLO } from './sensores-ambiente';
+import { ADS1115, HC595, MCP2515, PCF8574, RP2040_ZERO, TECLADO_4X4 } from './expansao';
 import { A3144, ACS712, ADXL345, HCSR04, HX711, INA219, JOYSTICK, KY040, MAX30102, MPU6050, NEO6M, TCRT5000, TTP223, VL53L0X } from './sensores-medida';
 
 export const PLACAS: readonly Placa[] = [
@@ -42,6 +43,7 @@ export const PLACAS: readonly Placa[] = [
   HELTEC_LORA32,
   PICO_W,
   PICO2,
+  RP2040_ZERO,
   FEATHER_NRF52840,
   NUCLEO_F401RE,
   BLACKPILL_F411,
@@ -78,6 +80,8 @@ export const PLACAS: readonly Placa[] = [
   RC522,
   A4988,
   OLED,
+  PCF8574,
+  TECLADO_4X4,
   TMC2209,
   ULN2003,
   TB6612,
@@ -95,6 +99,7 @@ export const PLACAS: readonly Placa[] = [
   W5500,
   FT232RL,
   NIVEL_LOGICO,
+  MCP2515,
   MICROSD,
   DS3231,
   DFPLAYER,
@@ -123,6 +128,7 @@ export const PLACAS: readonly Placa[] = [
   HX711,
   INA219,
   ACS712,
+  ADS1115,
   LM2596,
   TP4056,
   MT3608,
@@ -149,6 +155,7 @@ export const PLACAS: readonly Placa[] = [
   TERMOSTATO,
   MEIO_SOMADOR,
   SCHMITT_DEBOUNCE,
+  HC595,
 ];
 
 export const PLACA_INICIAL = PLACAS[0]?.id ?? 'esp32-s3';

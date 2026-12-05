@@ -1,8 +1,9 @@
 import type { Laboratorio } from '../tipos';
 import { LABS_ESP32 } from './esp32s3';
+import { LABS_NOVOS } from './novos';
 import { LABS_OUTROS } from './outros';
 
-export const LABORATORIOS: readonly Laboratorio[] = [...LABS_ESP32, ...LABS_OUTROS];
+export const LABORATORIOS: readonly Laboratorio[] = [...LABS_ESP32, ...LABS_OUTROS, ...LABS_NOVOS];
 
 const PORID = new Map(LABORATORIOS.map((l) => [l.id, l]));
 

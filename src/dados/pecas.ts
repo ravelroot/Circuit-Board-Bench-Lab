@@ -28,6 +28,11 @@ export const PECAS: readonly Peca[] = [
   { id: 'fonte-9v', nome: t('Fonte de 9 a 12 V', '9 to 12 V supply') },
   { id: 'motor-dc', nome: t('Motor DC de 6 a 12 V', '6 to 12 V DC motor') },
   { id: 'arduino', nome: t('Arduino Uno ou similar', 'Arduino Uno or similar') },
+  { id: 'dht22', nome: t('Sensor DHT22', 'DHT22 sensor') },
+  { id: 'ci-74hc595', nome: t('74HC595, oito LEDs e resistores', '74HC595, eight LEDs and resistors') },
+  { id: 'teclado-4x4', nome: t('Teclado matricial 4×4', '4×4 matrix keypad') },
+  { id: 'ads1115', nome: t('Conversor ADS1115', 'ADS1115 converter') },
+  { id: 'cabo-usbc', nome: t('Cabo USB-C de dados', 'USB-C data cable') },
 ];
 
 const PORID = new Map(PECAS.map((p) => [p.id, p]));
