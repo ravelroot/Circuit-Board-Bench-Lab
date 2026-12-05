@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { ModuloBancada } from '../../dados/bancada3d';
 import { h } from '../dom';
-import { capturarPng, densidadeDaTela, quandoOcioso } from './captura';
-import { renderizacaoLeve } from './qualidade';
+import { guardarImagem, lerImagem } from './cache-imagens';
+import { capturarImagem, densidadeDaTela, quandoOcioso } from './captura';
+import { ajustarCor, renderizacaoLeve } from './qualidade';
 import { construirModulo } from './modulos';
 
 const LARGURA = 240;
@@ -19,9 +20,7 @@ const obterEstudio = (): typeof estudio => {
     const renderer = new THREE.WebGLRenderer({ antialias: !renderizacaoLeve(), alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(densidadeDaTela(2));
     renderer.setSize(LARGURA, ALTURA, false);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    ajustarCor(renderer, 1.3);
     const pmrem = new THREE.PMREMGenerator(renderer);
     const ambiente = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
@@ -53,7 +52,7 @@ const renderizar = (modulo: ModuloBancada): Promise<string | null> => {
   camera.position.set(tamanho * 0.25, -tamanho * 1.55, tamanho * 1.35);
   camera.lookAt(0, 0, 0);
   e.renderer.render(cena, camera);
-  const captura = capturarPng(e.renderer.domElement);
+  const captura = capturarImagem(e.renderer.domElement);
   cena.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       o.geometry.dispose();
@@ -67,7 +66,12 @@ const renderizar = (modulo: ModuloBancada): Promise<string | null> => {
 };
 
 const gerar = async ({ modulo, img }: { modulo: ModuloBancada; img: HTMLImageElement }): Promise<void> => {
-  const url = prontas.get(modulo.tipo) ?? (img.isConnected ? await renderizar(modulo) : null);
+  const chave = `modulo:${modulo.tipo}`;
+  let url = prontas.get(modulo.tipo) ?? (await lerImagem(chave));
+  if (!url && img.isConnected) {
+    url = await renderizar(modulo);
+    if (url) void guardarImagem(chave, url);
+  }
   if (!url) return;
   prontas.set(modulo.tipo, url);
   img.src = url;

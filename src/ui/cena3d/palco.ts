@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ambienteDe } from '../kicad/cena';
-import { h, zoomDaPagina } from '../dom';
-import { densidadeDoPalco, renderizacaoLeve } from './qualidade';
+import { h } from '../dom';
+import { ajustarCor, renderizacaoLeve, resolucaoAdaptativa, tamanhoDaSombra } from './qualidade';
 
 export interface Pose3d {
   inclinacao: number;
@@ -28,6 +28,7 @@ export interface OpcoesPalco {
   readonly rodaLivre?: boolean;
   readonly fundo?: string;
   readonly inclinacaoMax?: number;
+  readonly recuoDireita?: () => number;
 }
 
 export interface Palco3d {
@@ -65,11 +66,10 @@ export const registrarLiberacao = (fn: () => void): void => {
 const novoRenderer = (): THREE.WebGLRenderer | null => {
   try {
     const r = new THREE.WebGLRenderer({ antialias: !renderizacaoLeve(), alpha: true, powerPreference: 'high-performance' });
-    r.shadowMap.enabled = !renderizacaoLeve();
+    r.shadowMap.enabled = tamanhoDaSombra() > 0;
     r.shadowMap.type = THREE.PCFShadowMap;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.0;
-    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.shadowMap.autoUpdate = false;
+    ajustarCor(r);
     r.domElement.addEventListener('webglcontextlost', () => {
       if (compartilhado?.renderer === r) compartilhado = null;
     });
@@ -100,7 +100,8 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
   const reserva = reservarRenderer();
   if (!reserva) return null;
   const { renderer } = reserva;
-  renderer.setPixelRatio(densidadeDoPalco(Math.max(1, Math.min((window.devicePixelRatio || 1) * zoomDaPagina() * 1.5, 2))));
+  const resolucao = resolucaoAdaptativa((densidade) => renderer.setPixelRatio(densidade));
+  renderer.shadowMap.enabled = tamanhoDaSombra() > 0;
   const tela = renderer.domElement;
   tela.className = 'palco3d-tela';
   tela.removeAttribute('style');
@@ -116,8 +117,9 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
   cena.add(new THREE.HemisphereLight('#ffffff', '#4f5560', 0.45));
   const sol = new THREE.DirectionalLight('#fff4e6', 1.8);
   sol.position.set(-0.55 * ext, -0.4 * ext, 1.3 * ext);
-  sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
+  const sombra = tamanhoDaSombra();
+  sol.castShadow = sombra > 0;
+  sol.shadow.mapSize.set(sombra || 1024, sombra || 1024);
   const sc = sol.shadow.camera;
   sc.left = -ext;
   sc.right = ext;
@@ -147,13 +149,14 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
   const posicionar = (): void => {
     const inc = grau(limitar(vista.inclinacao, 1.5, incMax));
     const gi = grau(vista.giro);
+    const distancia = vista.distancia * Math.max(1, 1.25 / Math.max(0.3, camera.aspect));
     camera.position.set(
-      vista.alvo.x + vista.distancia * Math.sin(inc) * Math.sin(gi),
-      vista.alvo.y - vista.distancia * Math.sin(inc) * Math.cos(gi),
-      vista.alvo.z + vista.distancia * Math.cos(inc),
+      vista.alvo.x + distancia * Math.sin(inc) * Math.sin(gi),
+      vista.alvo.y - distancia * Math.sin(inc) * Math.cos(gi),
+      vista.alvo.z + distancia * Math.cos(inc),
     );
-    camera.near = Math.max(0.5, vista.distancia / 40);
-    camera.far = vista.distancia * 8 + ext * 4;
+    camera.near = Math.max(0.5, distancia / 40);
+    camera.far = distancia * 8 + ext * 4;
     camera.lookAt(vista.alvo);
     camera.updateProjectionMatrix();
   };
@@ -161,6 +164,10 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
   let agendado = 0;
   let ultimo = 0;
   let vivo = true;
+  let visivel = true;
+  let pendente = false;
+  let sombraSuja = true;
+  let animouAntes = false;
   let interacao = 0;
   let tween: { de: Pose3d; para: Pose3d; t0: number; ms: number } | null = null;
   const inercia = { giro: 0, inclinacao: 0 };
@@ -190,6 +197,7 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
   const quadro = (agora: number): void => {
     agendado = 0;
     if (!vivo) return;
+    if (ultimo) resolucao.medir(agora - ultimo);
     const dt = ultimo ? Math.min(50, agora - ultimo) : 16;
     ultimo = agora;
     let continuar = false;
@@ -211,19 +219,46 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
       inercia.inclinacao *= f;
       continuar = true;
     }
-    for (const fn of animacoes) if (fn(dt, agora)) continuar = true;
+    let animou = false;
+    for (const fn of animacoes) if (fn(dt, agora)) animou = true;
+    if (animou) continuar = true;
+    if (animou || animouAntes) sombraSuja = true;
+    animouAntes = animou;
     if (seguir(dt)) continuar = true;
     posicionar();
+    renderer.shadowMap.needsUpdate = sombraSuja;
+    sombraSuja = false;
     renderer.render(cena, camera);
     for (const fn of depois) fn();
-    if (continuar) pedir();
-    else ultimo = 0;
+    if (continuar) agendar();
+    else {
+      ultimo = 0;
+      if (resolucao.repouso()) agendar();
+    }
+  };
+
+  const agendar = (): void => {
+    if (agendado || !vivo) return;
+    if (!visivel) {
+      pendente = true;
+      return;
+    }
+    agendado = requestAnimationFrame(quadro);
   };
 
   const pedir = (): void => {
-    if (agendado || !vivo) return;
-    agendado = requestAnimationFrame(quadro);
+    sombraSuja = true;
+    agendar();
   };
+
+  const vigia = new IntersectionObserver(([entrada]) => {
+    visivel = entrada?.isIntersecting ?? true;
+    if (visivel && pendente) {
+      pendente = false;
+      agendar();
+    }
+  });
+  vigia.observe(el);
 
   const irPara: Palco3d['irPara'] = (alvo, ms = 900) => {
     const giroDestino = alvo.giro ?? pose.giro;
@@ -339,7 +374,7 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (pinca > 0) pose.distancia = limitar(pose.distancia * (pinca / d), opcoes.distancias[0], opcoes.distancias[1]);
           pinca = d;
-          pedir();
+          agendar();
         }
         return;
       }
@@ -356,14 +391,14 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
         pose.inclinacao = limitar(pose.inclinacao + i, 1.5, incMax);
         inercia.giro = inercia.giro * 0.6 + (g / dtm) * 0.4;
         inercia.inclinacao = inercia.inclinacao * 0.6 + (i / dtm) * 0.4;
-        pedir();
+        agendar();
       } else if (modo === 'arrasto') {
         const escala = (pose.distancia / Math.max(300, tela.clientHeight)) * 1.1;
         const gi = grau(pose.giro);
         const direita = new THREE.Vector3(Math.cos(gi), Math.sin(gi), 0);
         const frente = new THREE.Vector3(-Math.sin(gi), Math.cos(gi), 0);
         pose.alvo.addScaledVector(direita, -dx * escala).addScaledVector(frente, dy * escala);
-        pedir();
+        agendar();
       }
     },
     ouvir,
@@ -399,7 +434,7 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
       tween = null;
       const fator = Math.exp(limitar(ev.deltaY, -120, 120) * 0.0016);
       pose.distancia = limitar(pose.distancia * fator, opcoes.distancias[0], opcoes.distancias[1]);
-      pedir();
+      agendar();
     },
     { passive: false, signal: sinal.signal },
   );
@@ -411,8 +446,12 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
     if (!l || !a) return;
     renderer.setSize(l, a, false);
     camera.aspect = l / a;
+    const recuo = opcoes.recuoDireita?.() ?? 0;
+    if (recuo > 0 && recuo < l * 0.6) camera.setViewOffset(l, a, recuo / 2, 0, l, a);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
-    pedir();
+    posicionar();
+    agendar();
   };
   const observador = new ResizeObserver(redimensionar);
   observador.observe(el);
@@ -443,6 +482,7 @@ export const montarPalco = (opcoes: OpcoesPalco): Palco3d | null => {
       vivo = false;
       sinal.abort();
       observador.disconnect();
+      vigia.disconnect();
       cancelAnimationFrame(pairando);
       cancelAnimationFrame(agendado);
       animacoes.clear();

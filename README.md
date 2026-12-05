@@ -5,7 +5,7 @@
 <h1 align="center">Rumo<br><sub><sup><sup><sub>Copyright (©) 2026 Erik Pimenta</sub></sup></sup></sub></h1>
 
 <p align="center">
-  Bancada de eletrônica interativa com 132 placas e circuitos, do ESP32 à placa-mãe. Cada placa abre numa vitrine 3D sobre a mesa, com rótulos e o jogo "Ache a peça", e pode ser montada peça a peça num kit com bandeja e ferro de solda. A bancada virtual junta oito placas e onze módulos numa mesa 3D, liga fios de pino a pino e roda dez missões com passos, código e monitor serial. Há ainda um quiz, a comparação de duas placas lado a lado e música lofi gerada no navegador. As placas também aparecem como no KiCad: um visualizador 3D realista em WebGL, com cobre, máscara de solda, serigrafia, trilhas e componentes modelados, e um editor de PCB técnico em 2D, com as camadas F.Cu, B.Cu, F.Silkscreen, F.Courtyard, F.Fab e Edge.Cuts, painel de aparência e propriedades de cada footprint. Cada placa gira nos três eixos (X, Y e Z), troca de vista, separa as peças numa vista explodida e identifica as 921 partes do catálogo, dizendo o que é cada uma e para que serve. As placas com laboratórios trazem o inventário da bancada, que mostra o que dá para montar com as peças que você tem, e 25 labs com explicação, fiação animada fio a fio, comandos prontos para copiar, passos que ficam salvos, prévia em simulador e código. São 16 simuladores, do monitor serial ao radar Bluetooth, ao sintetizador com som no navegador e aos LEDs de POST de uma placa-mãe. Tudo em português e inglês, com tema claro e escuro, quatro paletas de cores (Rumo, Bento, Sonda e Nexo), busca e atalhos de teclado. Roda inteiro no navegador, sem servidor, com uma única biblioteca em produção (three.js).<br>
+  Bancada de eletrônica interativa com 132 placas e circuitos, do ESP32 à placa-mãe. Cada placa abre numa vitrine 3D sobre a mesa, com rótulos e o jogo "Ache a peça", e pode ser montada peça a peça num kit com bandeja e ferro de solda. A bancada virtual junta oito placas e onze módulos numa mesa 3D, liga fios de pino a pino e roda dez missões com passos, código e monitor serial. Há ainda um quiz, a comparação de duas placas lado a lado e música lofi gerada no navegador. As placas também aparecem como no KiCad: um visualizador 3D realista em WebGL, com cobre, máscara de solda, serigrafia, trilhas e componentes modelados, e um editor de PCB técnico em 2D, com as camadas F.Cu, B.Cu, F.Silkscreen, F.Courtyard, F.Fab e Edge.Cuts, painel de aparência e propriedades de cada footprint. Cada placa gira nos três eixos (X, Y e Z), troca de vista, separa as peças numa vista explodida e identifica as 921 partes do catálogo, dizendo o que é cada uma e para que serve. As placas com laboratórios trazem o inventário da bancada, que mostra o que dá para montar com as peças que você tem, e 25 labs com explicação, fiação animada fio a fio, comandos prontos para copiar, passos que ficam salvos, prévia em simulador e código. São 16 simuladores, do monitor serial ao radar Bluetooth, ao sintetizador com som no navegador e aos LEDs de POST de uma placa-mãe. Tudo em português e inglês, com tema claro e escuro, quatro paletas de cores (Rumo, Bento, Sonda e Nexo), busca e atalhos de teclado. A interface segue um desenho editorial, sem zoom fixo, com títulos em serifa, vitrine e montagem em tela cheia e um painel de Ajustes único, e o 3D escolhe sozinho a melhor qualidade que o aparelho aguenta sem travar. Roda inteiro no navegador, sem servidor, com o three.js como única biblioteca de código em produção e fontes servidas pelo próprio site.<br>
   Pronto para usar no navegador.
 </p>
 
@@ -19,27 +19,34 @@
 
 ---
 
-> **Manual completo:** [`Manual-Rumo.pdf`](Manual-Rumo.pdf) explica a instalação, a publicação no GitHub Pages, cada parte da interface (catálogo, ficha técnica, bancada, vitrine 3D, montagem com solda, bancada virtual e as dez missões, quiz, comparação, visualizador 3D e editor de PCB no estilo KiCad, mapa de labs e as seis abas de um lab), os 16 simuladores, a arquitetura do código, o gerador de projetos de PCB, o renderizador 3D em WebGL, o formato de dados de uma placa e de um lab, como adicionar uma placa nova, os testes, a segurança e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Rumo.pdf)).
+> **Manual completo:** [`Manual-Rumo.pdf`](Manual-Rumo.pdf) explica a instalação, a publicação no GitHub Pages, cada parte da interface (cabeçalho e Ajustes, catálogo, ficha técnica, bancada, vitrine 3D, montagem com solda, bancada virtual e as dez missões, quiz, comparação, visualizador 3D e editor de PCB no estilo KiCad, mapa de labs e as seis abas de um lab), os 16 simuladores, a arquitetura do código, o gerador de projetos de PCB, o renderizador 3D em WebGL e a qualidade adaptativa, o formato de dados de uma placa e de um lab, como adicionar uma placa nova, os testes, a segurança e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Rumo.pdf)).
 
 > **Banco de dados:** [`Banco-de-Dados-Rumo.pdf`](Banco-de-Dados-Rumo.pdf) traz a sugestão de arquitetura para quando o catálogo sair dos arquivos TypeScript e passar para um banco, com contas e progresso sincronizado: o diagrama de relacionamentos, todas as tabelas com campos, tipos, chaves e restrições (inclusive footprints, pads, trilhas e vias do projeto de PCB, módulos, pinagem e missões da bancada virtual, mesas salvas, recordes de montagem e resultados do quiz), os índices, as decisões (PostgreSQL, textos bilíngues, geometria em JSONB, versões publicadas), os fluxos de dados, a operação e como escalar (cópia em [`docs/`](docs/Banco-de-Dados-Rumo.pdf)).
 
-> **Versão 1.6.0 (Atual):** a bancada ganha **movimento de verdade** e o visual do kit de referência. A câmera agora tem **inércia e amortecimento**: girar, aproximar com a roda e trocar de vista deslizam em vez de pular, e a cena acompanha cada etapa da montagem sozinha (a bandeja aparece para pegar, a placa aproxima para encaixar e soldar). Na **montagem**, as peças saem da bandeja num **arco suave**, **seguem o cursor** inclinando com o movimento, grudam na **marcação pulsante** quando você chega perto e pousam com um pequeno assento; o **ferro de solda** entra pela direita, acompanha o mouse, desce na peça com **anel de progresso**, **fumaça** e um brilho no fim, e o aviso "Quase — mire na marcação pulsante." aparece como uma pílula escura sobre a cena. Na **vitrine**, o carrossel e a barra de vistas flutuam em **vidro fosco** sobre a cena, a troca de placa acontece **no mesmo palco 3D** (a placa atual sobe e a nova desce, sem recarregar) e o botão **Monte a placa** assume a cor da placa. Na **bancada virtual**, peças entram caindo na mesa, sobem e deslizam ao serem arrastadas, o fio novo **cresce** de pino a pino, a prévia do fio segue o cursor em curva, a seleção ganha uma pílula com **Girar** e **Remover**, a cena gira devagar enquanto o programa roda e os módulos aparecem com **miniaturas 3D**. Os conectores ganharam modelos detalhados (USB com cascas metálicas e inserto azul no USB 3.0, RJ45 com LEDs, USB-C e micro-HDMI arredondados, P2 e FPC), a máscara de solda ficou brilhante, as texturas das placas dobraram de resolução, a luz foi recalibrada para cores mais vivas e o 3D usa um único contexto WebGL reaproveitado entre as páginas. A interface passou a usar títulos com serifa, botões em pílula, o laranja `#E5532F` nas ações de montagem e a tinta `#1E1B17` no botão Executar, e o menu do topo ganhou **Lição**. Também foi corrigido um vazamento antigo de contextos WebGL nas miniaturas, que podia deixar a vitrine em branco e travar a página.
-
-> **Versão 1.5.0:** o Rumo vira **bancada de verdade**. Toda placa abre numa **vitrine 3D** sobre uma mesa quadriculada, com carretel de solda e pontas de multímetro, vistas 3/4, Topo, Base (a placa vira) e Frente, giro, **rótulos** de todas as partes, o jogo **Ache a peça** e um **carrossel** com as placas da categoria. O botão **Monte a placa** abre o **kit de montagem**: as partes saem da bandeja das mais baixas para as mais altas, encaixam na marcação pulsante e são soldadas segurando o **ferro de solda**, com cronômetro, dica, colocar a próxima, modo **Desafio** e recorde por placa. A nova **bancada virtual** (`#/bancada`) junta oito placas com pinagem real (Uno, Nano, Mega, ESP32 DevKitC, NodeMCU, Pico, Blue Pill e Raspberry Pi 4) e onze módulos (LED, LED RGB, buzzer, OLED, botão, potenciômetro, HC-SR04, DHT11, LDR, servo SG90 e motor TT), liga **fios de pino a pino** com cor pela função e roda **dez missões**, do "Olá, LED" ao "Olá na tela OLED", com Ligar para mim, Executar, controles, abas Passos, Código e Serial, vista de cima, tela cheia e som. Completam a versão o **quiz** com perguntas das 132 placas, a **comparação** de duas placas lado a lado, a música **lofi** gerada no navegador, o menu Placas, Bancada, Quiz e Comparar no topo e a interface em **escala de 75%**, como o zoom de 75% do navegador: cabe mais conteúdo na tela e o zoom do navegador continua funcionando por cima.
+> **Versão 1.7.0 (Atual):** a interface foi **redesenhada** e o **zoom fixo de 75% saiu**: texto, botões e painéis voltam ao tamanho real, confortáveis de ler, e o zoom do navegador volta a ser só seu. O visual agora é **editorial**: títulos em serifa (Newsreader), texto em Inter, rótulos em IBM Plex Mono, seções numeradas ("01 —— Bancada") com uma lista de recursos ao lado e muito espaço em branco. As **laterais** e a **barra de status** saíram; no lugar, um cabeçalho limpo com o logo, o menu **Placas, Bancada, Lição, Quiz e Comparar** sublinhado, o botão **Lofi**, a busca e um painel único de **Ajustes** (tema, paleta, idioma, **qualidade 3D**, atalhos e código-fonte), além de um rodapé discreto. A **vitrine 3D** ocupa a tela inteira, com o cabeçalho flutuando por cima; a **montagem com solda** também, com o painel do kit sobre a cena e a câmera centrada no espaço livre; e a **bancada virtual** ganhou a barra em duas linhas (**Missões** e o título da missão em cima, as ações embaixo). As seções aparecem com um **deslizar suave** ao rolar. No 3D, a **qualidade se adapta ao aparelho**: texturas até 4.096 px e sombras de 4.096 px numa GPU dedicada, valores menores em aparelhos modestos, **resolução dinâmica** que só baixa enquanto a cena se mexe e volta nítida quando para, sombras recalculadas só quando algo se move, pausa quando a cena sai da tela, o visualizador KiCad montado só ao chegar perto, a grade da mesa em ladrilho nítido, cores com **tone mapping neutro** e as **miniaturas guardadas no navegador** (IndexedDB, em WebP), que aparecem na hora na segunda visita. Também foi corrigido o menu que continuava no idioma anterior depois de trocar de língua.
 
 <p align="center">
-  <img src="docs/images/tela-vitrine.png" alt="Arduino Uno R3 na vitrine 3D com os rótulos das partes, o cartão da entrada P4, a barra de vistas e o carrossel em vidro fosco">
+  <img src="docs/images/tela-vitrine.png" alt="Arduino Uno R3 na vitrine 3D em tela cheia, com o cabeçalho flutuando, os rótulos das partes, o cartão da entrada P4, a barra de vistas e o carrossel">
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-montagem.png" width="49%" alt="Kit de montagem do Raspberry Pi 4 com quatro peças soldadas, o microSD seguindo o cursor sobre a marcação pulsante e a lista de peças">
-  <img src="docs/images/tela-bancada3d.png" width="49%" alt="Bancada virtual com a missão Dimmer com potenciômetro ligada e executando">
+  <img src="docs/images/tela-montagem.png" width="49%" alt="Kit de montagem do Raspberry Pi 4 em tela cheia, com quatro peças soldadas, a bandeja e o painel do kit sobre a cena">
+  <img src="docs/images/tela-bancada3d.png" width="49%" alt="Bancada virtual com a missão Dimmer com potenciômetro ligada e executando, com a barra de missões em duas linhas">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-ajustes.png" width="49%" alt="Página da bancada com o título editorial, a lista de recursos e o painel de Ajustes aberto com tema, paleta, idioma e qualidade 3D">
+  <img src="docs/images/tela-montagem-1.png" width="49%" alt="Primeiro passo do kit de montagem do Raspberry Pi 4, com a bandeja cheia e a marcação pulsante">
 </p>
 
 <p align="center">
   <img src="docs/images/tela-quiz.png" width="49%" alt="Quiz com a resposta conferida e a explicação">
   <img src="docs/images/tela-comparar.png" width="49%" alt="Comparação do Arduino Uno R3 com a ESP32-S3 com as diferenças marcadas">
 </p>
+
+> **Versão 1.6.0:** a bancada ganha **movimento de verdade** e o visual do kit de referência. A câmera agora tem **inércia e amortecimento**: girar, aproximar com a roda e trocar de vista deslizam em vez de pular, e a cena acompanha cada etapa da montagem sozinha (a bandeja aparece para pegar, a placa aproxima para encaixar e soldar). Na **montagem**, as peças saem da bandeja num **arco suave**, **seguem o cursor** inclinando com o movimento, grudam na **marcação pulsante** quando você chega perto e pousam com um pequeno assento; o **ferro de solda** entra pela direita, acompanha o mouse, desce na peça com **anel de progresso**, **fumaça** e um brilho no fim, e o aviso "Quase — mire na marcação pulsante." aparece como uma pílula escura sobre a cena. Na **vitrine**, o carrossel e a barra de vistas flutuam em **vidro fosco** sobre a cena, a troca de placa acontece **no mesmo palco 3D** (a placa atual sobe e a nova desce, sem recarregar) e o botão **Monte a placa** assume a cor da placa. Na **bancada virtual**, peças entram caindo na mesa, sobem e deslizam ao serem arrastadas, o fio novo **cresce** de pino a pino, a prévia do fio segue o cursor em curva, a seleção ganha uma pílula com **Girar** e **Remover**, a cena gira devagar enquanto o programa roda e os módulos aparecem com **miniaturas 3D**. Os conectores ganharam modelos detalhados (USB com cascas metálicas e inserto azul no USB 3.0, RJ45 com LEDs, USB-C e micro-HDMI arredondados, P2 e FPC), a máscara de solda ficou brilhante, as texturas das placas dobraram de resolução, a luz foi recalibrada para cores mais vivas e o 3D usa um único contexto WebGL reaproveitado entre as páginas. A interface passou a usar títulos com serifa, botões em pílula, o laranja `#E5532F` nas ações de montagem e a tinta `#1E1B17` no botão Executar, e o menu do topo ganhou **Lição**. Também foi corrigido um vazamento antigo de contextos WebGL nas miniaturas, que podia deixar a vitrine em branco e travar a página.
+
+> **Versão 1.5.0:** o Rumo vira **bancada de verdade**. Toda placa abre numa **vitrine 3D** sobre uma mesa quadriculada, com carretel de solda e pontas de multímetro, vistas 3/4, Topo, Base (a placa vira) e Frente, giro, **rótulos** de todas as partes, o jogo **Ache a peça** e um **carrossel** com as placas da categoria. O botão **Monte a placa** abre o **kit de montagem**: as partes saem da bandeja das mais baixas para as mais altas, encaixam na marcação pulsante e são soldadas segurando o **ferro de solda**, com cronômetro, dica, colocar a próxima, modo **Desafio** e recorde por placa. A nova **bancada virtual** (`#/bancada`) junta oito placas com pinagem real (Uno, Nano, Mega, ESP32 DevKitC, NodeMCU, Pico, Blue Pill e Raspberry Pi 4) e onze módulos (LED, LED RGB, buzzer, OLED, botão, potenciômetro, HC-SR04, DHT11, LDR, servo SG90 e motor TT), liga **fios de pino a pino** com cor pela função e roda **dez missões**, do "Olá, LED" ao "Olá na tela OLED", com Ligar para mim, Executar, controles, abas Passos, Código e Serial, vista de cima, tela cheia e som. Completam a versão o **quiz** com perguntas das 132 placas, a **comparação** de duas placas lado a lado, a música **lofi** gerada no navegador, o menu Placas, Bancada, Quiz e Comparar no topo e a interface em **escala de 75%**, como o zoom de 75% do navegador: cabe mais conteúdo na tela e o zoom do navegador continua funcionando por cima.
 
 > **Versão 1.4.0:** em telas largas, as **laterais** viram ferramentas. À esquerda, um **navegador de placas** fixo mostra as sete categorias e as 132 placas, com filtro por nome, a placa aberta marcada e o número de labs de cada uma; ele substitui a fileira de chips no alto da página. À direita, o painel **Nesta página** acompanha a rolagem e leva a cada seção, junto com o **seu progresso** (labs feitos, prontos para montar, peças na bancada e o próximo lab sugerido) e a **placa anterior e a próxima**. Num lab, a lateral mostra os passos marcados e todos os labs da placa com a situação de cada um; no catálogo, as categorias, os números do Rumo e o progresso geral. O conteúdo passa a ocupar a largura disponível até 1.680 px, as miniaturas do catálogo começam pelas que estão na tela, os títulos longos dos labs quebram com hífen e a barra de status usa o singular quando é uma peça ou um lab. Em telas menores, tudo continua como antes.
 
@@ -51,9 +58,6 @@
 
 > **Versão 1.1.1:** licença que permite só usar e baixar, e topo da página da placa sem a barra de progresso.
 
-<p align="center">
-  <img src="docs/images/tela-3d.png" alt="ESP32-S3 no visualizador 3D no estilo KiCad com o módulo aceso e as oito partes identificadas ao redor">
-</p>
 
 ## O que o Rumo faz
 
@@ -72,16 +76,16 @@
 - **Mapa de laboratórios:** os labs da placa agrupados por tema, com o estado de cada um (feito por você, pronto na bancada, falta uma peça, faltam peças).
 - **Lab completo em seis abas:** Como (a teoria em blocos curtos), Fiação (diagrama animado fio a fio com anterior, tocar, próximo e mostrar todos, mais a tabela de pinos), Comandos (prontos para copiar), Passos (checklist salvo no navegador que marca o lab como feito), Prévia (o simulador) e Código (com botão de copiar). A barra de abas acompanha a rolagem e o rodapé leva ao próximo lab ou ao próximo tema.
 - **16 simuladores:** monitor serial com comandos e LED (cores, pisca, respiração e SOS), varredura de Wi-Fi com canais e sinal, radar Bluetooth, sintetizador com teclado, formas de onda e som de verdade pelo Web Audio, escopo de dois microfones com bias e comparador, leitor RFID com memória do cartão e créditos, tela ST7789 e LCD 16×2, PWM, servo, ultrassom, mapa dos 40 pinos do Raspberry Pi, slots de memória em dual channel, LEDs de POST com cenários de falha, temporizador 555, regulador 7805 com calor e ponte H.
-- **Escala de 75%:** a interface abre como no zoom de 75% do navegador. A página se organiza para uma largura 33% maior, as alturas que dependem da janela são compensadas e os pontos de quebra acompanham a escala, então um monitor de 1.440 px mostra o layout de 1.920 px. O zoom do navegador continua funcionando por cima.
-- **Laterais em telas largas:** a partir de 1.125 px de largura de janela (1.500 px na escala do Rumo), a lateral esquerda vira um navegador fixo com as sete categorias e as 132 placas, filtro por nome (sem ligar para acentos), a placa aberta marcada e o número de labs de cada uma. A partir de 1.335 px de janela (1.780 px na escala), a lateral direita mostra o índice **Nesta página**, que acompanha a rolagem, o seu progresso na placa, o próximo lab sugerido e as placas vizinhas; num lab, os passos marcados e todos os labs da placa com a situação de cada um; no catálogo, as categorias, os números do Rumo e o progresso geral.
-- **Busca e atalhos:** o logo Rumo, no canto superior esquerdo, volta para a página inicial de qualquer lugar. `Ctrl` + `K` ou `/` busca placas, partes e labs nas duas línguas. `,` e `.` trocam de placa, `[` e `]` trocam de lab, `P` abre o catálogo, `C` troca a paleta e `?` mostra todos os atalhos. Com a vista 3D em foco, as setas giram a placa e `E` separa as peças.
+- **Interface editorial, sem zoom fixo:** a página usa o tamanho real do navegador, com texto de 15 px, títulos em Newsreader, texto em Inter e rótulos, pinos e código em IBM Plex Mono. Cada página abre com uma seção numerada ("01 —— Bancada", "02 —— Quiz") e um título grande; a página da placa segue com **01 Visão geral**, **02 Sua bancada**, **03 Por dentro** e **04 Laboratórios**, que deslizam para dentro ao rolar. A vitrine e a montagem ocupam a tela inteira, com o cabeçalho transparente por cima, e no celular o menu vira uma segunda linha que rola para o lado.
+- **Qualidade 3D adaptativa:** o Rumo mede o aparelho (GPU, memória, núcleos e tela) e escolhe um nível: **Alta** (texturas até 4.096 px, sombras de 4.096 px e nitidez acima da densidade da tela), **Média** (2.048 px) ou **Leve** (renderizador por software, sem sombras). Enquanto a cena se mexe, a resolução cai se os quadros ficarem lentos e volta ao máximo quando ela para; as sombras só são recalculadas quando algo se move, a cena pausa fora da tela, o visualizador KiCad só é montado ao chegar perto e as miniaturas ficam guardadas no navegador. Em **Ajustes**, dá para trocar o automático por Alta, Média ou Leve.
+- **Busca e atalhos:** a lupa do cabeçalho abre a busca. O logo Rumo, no canto superior esquerdo, volta para a página inicial de qualquer lugar. `Ctrl` + `K` ou `/` busca placas, partes e labs nas duas línguas. `,` e `.` trocam de placa, `[` e `]` trocam de lab, `P` abre o catálogo, `C` troca a paleta e `?` mostra todos os atalhos. Com a vista 3D em foco, as setas giram a placa e `E` separa as peças.
 - **Idiomas, temas e paletas:** português e inglês em todo o conteúdo, tema claro e escuro (a primeira visita segue o tema do sistema) e quatro paletas de cores: Rumo, Bento, Sonda e Nexo. A escolha, as peças da bancada e os passos marcados ficam salvos no navegador. Detalhes em [Paletas de cores](#paletas-de-cores).
-- **Barra de status:** no rodapé, a versão, a placa ou o lab abertos, quantas peças estão na bancada, quantos labs foram concluídos, o tema e a paleta.
+- **Ajustes e rodapé:** o botão **Ajustes**, no canto superior direito, reúne tema claro ou escuro, as quatro paletas, português ou inglês, a qualidade 3D, a folha de atalhos e o link do código-fonte. O rodapé mostra a versão, o aviso de que o progresso fica neste navegador e quantos labs você concluiu.
 - **Projeto de PCB gerado para cada placa:** 1.783 footprints com referências e bibliotecas no padrão do KiCad, mais de 21 mil pads, 4.149 trilhas e 2.642 vias, gerados de forma determinística a partir do desenho de cada placa.
 - **Endereço por placa e por lab:** por exemplo, `#/atx` ou `#/esp32-s3/rfid-rc522`, bons para compartilhar ou usar em aula.
 
 <p align="center">
-  <img src="docs/images/tela-laterais.png" alt="ESP32-S3 numa tela larga, com o navegador de placas à esquerda e, à direita, o índice da página, o progresso e as placas vizinhas">
+  <img src="docs/images/tela-placa.png" alt="Seção 01 Visão geral da ESP32-S3: título em serifa, verbos do guia, resumo e ficha técnica em linhas finas">
 </p>
 
 <p align="center">
@@ -89,8 +93,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-placa.png" width="49%" alt="Página da ESP32-S3: troca de placa, título, resumo e ficha técnica">
-  <img src="docs/images/tela-bancada.png" width="49%" alt="Bancada com peças marcadas, labs prontos e labs a uma peça">
+  <img src="docs/images/tela-3d.png" width="49%" alt="Seção 03 Por dentro da ESP32-S3, com o visualizador 3D no estilo KiCad e os cartões das partes ligados por linhas">
+  <img src="docs/images/tela-bancada.png" width="49%" alt="Seção 02 Sua bancada, com peças marcadas, labs prontos e labs a uma peça">
 </p>
 
 <p align="center">
@@ -105,7 +109,7 @@
 
 <p align="center">
   <img src="docs/images/tela-catalogo.png" width="49%" alt="Catálogo com as 132 placas e circuitos renderizados em 3D, em sete categorias">
-  <img src="docs/images/tela-celular.png" width="24%" alt="Pisca com NE555 no celular">
+  <img src="docs/images/tela-celular.png" width="24%" alt="Pisca-pisca com NE555 na vitrine 3D no celular, com o menu numa segunda linha">
 </p>
 
 ## Paletas de cores
@@ -114,16 +118,16 @@
   <img src="docs/images/tela-paletas.png" alt="O Rumo nas quatro paletas, Rumo, Bento, Sonda e Nexo, cada uma no tema claro e no escuro">
 </p>
 
-O botão com o ícone de paleta, no canto superior direito ao lado do botão de tema, abre a lista das paletas, só com as amostras de cor de cada uma (a tecla `C` passa para a próxima; o nome da paleta em uso aparece na dica do botão e na barra de status). A paleta vale para a interface inteira (barra superior, catálogo, ficha técnica, bancada, cartões das partes, abas dos labs, simuladores e janelas) e funciona junto com o tema claro ou escuro (tecla `T`). A janela no estilo KiCad mantém as cores do Pcbnew e o fundo do visualizador 3D, para continuar igual ao programa.
+O painel **Ajustes**, no canto superior direito, mostra as quatro paletas com as amostras de cor e o nome de cada uma, ao lado do tema claro ou escuro (a tecla `C` passa para a próxima paleta). A paleta vale para a interface inteira (barra superior, catálogo, ficha técnica, bancada, cartões das partes, abas dos labs, simuladores e janelas) e funciona junto com o tema claro ou escuro (tecla `T`). A janela no estilo KiCad mantém as cores do Pcbnew e o fundo do visualizador 3D, para continuar igual ao programa.
 
 | Paleta | Origem | Tema claro | Tema escuro |
 |---|---|---|---|
-| **Rumo** (padrão) | paleta da casa, ajustada na 1.6.0 ao visual da bancada | creme `#ECE6DA`, tinta `#1E1B17`, ardósia `#A3B4BE`, laranja `#E5532F` | fundo `#171513`, superfície `#272320`, destaque creme `#F1ECE4` |
+| **Rumo** (padrão) | paleta da casa, ajustada na 1.6.0 e na 1.7.0 ao visual da bancada | creme `#ECE6DA`, tinta `#1E1B17`, ardósia `#A3B4BE`, laranja `#E5532F` | fundo `#171513`, superfície `#272320`, destaque creme `#F1ECE4` |
 | **Bento** | painel administrativo | névoa `#F5F4F4`, cinza `#BAB7B6`, grafite `#4D4B4B`, tinta `#000000` | fundo `#020202`, superfície `#1E1D1D`, destaque branco `#FFFFFF` |
 | **Sonda** | motor de busca | areia `#F3F1EC`, azul `#7FA7B8`, noite `#17212B`, magenta `#A8235A` | fundo `#0F161B`, superfície `#151E25`, destaque rosa `#F0679A` |
 | **Nexo** | paleta original do Nexo | papel `#E8E8E8`, pó `#D9D1CE`, malva `#AB9D9D`, tinta `#000000` | fundo `#000000`, superfície `#221E1D`, destaque papel `#E8E8E8` |
 
-A escolha fica salva neste navegador e é aplicada antes de a tela aparecer, sem piscar, pelo [`public/aparencia.js`](public/aparencia.js). As paletas são variáveis CSS em `:root[data-paleta]` e `:root[data-tema]` no [`src/css/estilo.css`](src/css/estilo.css), e a lista do menu fica em `PALETAS` no [`src/app/aparencia.ts`](src/app/aparencia.ts). A tipografia usa as fontes do próprio sistema, como no Grafo, no Crivo e no Pluma: `system-ui` para o texto e `ui-monospace` para pinos, comandos e código.
+A escolha fica salva neste navegador e é aplicada antes de a tela aparecer, sem piscar, pelo [`public/aparencia.js`](public/aparencia.js). As paletas são variáveis CSS em `:root[data-paleta]` e `:root[data-tema]` no [`src/css/estilo.css`](src/css/estilo.css), e a lista do menu fica em `PALETAS` no [`src/app/aparencia.ts`](src/app/aparencia.ts). A tipografia usa três famílias servidas pelo próprio site (nada vem de fora): **Newsreader** nos títulos, **Inter** no texto e **IBM Plex Mono** em rótulos, pinos, comandos, código e na serigrafia das placas 3D. Só os recortes latinos entram no build, declarados em [`src/css/fontes.css`](src/css/fontes.css).
 
 ## Arquitetura
 
@@ -136,7 +140,6 @@ flowchart LR
     LABS["dados/laboratorios<br/>25 labs: fiação, comandos,<br/>passos, prévia e código"] --> PAGINAS["Páginas<br/>catálogo, placa e lab"]
     PECAS["dados/pecas<br/>peças da bancada"] --> PROG["Progresso<br/>bancada, situação<br/>e resumo"]
     PROG --> PAGINAS
-    PROG --> LAT["Laterais<br/>placas, índice<br/>e progresso"]
     VISOR --> PAGINAS
     LOJA["Loja de estado<br/>rota, idioma, tema e<br/>progresso salvo"] --> PAGINAS
     PAGINAS --> SIM["16 simuladores"]
@@ -146,6 +149,8 @@ flowchart LR
     BANCADA["dados/bancada3d<br/>placas, módulos<br/>e missões"] --> CIRCUITO["app/circuito<br/>pinos, ligações<br/>e simulação"]
     CIRCUITO --> MESA["Bancada virtual<br/>fios, missões<br/>e Serial"]
     PALCO --> MESA
+    QUAL["cena3d/qualidade<br/>nível do aparelho, resolução<br/>dinâmica e sombras"] --> PALCO
+    QUAL --> VISOR
 ```
 
 | Parte | Responsabilidade |
@@ -154,16 +159,16 @@ flowchart LR
 | `src/dados/placas` | As 132 placas, em arquivos por categoria e família, os atalhos de desenho (`formas.ts`) e o catálogo ordenado, com a placa inicial |
 | `src/dados/laboratorios` | Os 25 labs e as consultas por placa |
 | `src/dados/pecas.ts` | As peças da bancada |
-| `src/app` | Estado com leitura validada do navegador, aparência (tema e paleta), rotas, navegador de placas (filtro, vizinhas e seção atual) e cálculo da bancada |
-| `src/ui/cabecalho.ts` | Barra superior: logo que leva à página inicial, placa atual, busca, idioma, paleta e tema |
-| `src/ui/laterais.ts` | Laterais das telas largas: navegador de placas, índice da página com a seção atual, progresso, labs da placa e placas vizinhas |
+| `src/app` | Estado com leitura validada do navegador (idioma, tema, paleta e qualidade 3D), aparência, rotas, placas vizinhas e cálculo da bancada |
+| `src/ui/cabecalho.ts` | Cabeçalho: logo que leva à página inicial, menu sublinhado, Lofi, busca e o painel Ajustes (tema, paleta, idioma, qualidade 3D, atalhos e código-fonte) |
+| `src/ui/rodape.ts`, `src/ui/editorial.ts` | Rodapé do site; seções numeradas, títulos editoriais, lista de recursos e o deslizar das seções ao rolar |
 | `src/pcb` | O modelo de um projeto de PCB (footprints, pads, trilhas, vias, furos e textos) e o gerador determinístico que classifica cada componente e monta o projeto |
 | `src/ui/kicad/janela.ts` | A janela com as abas Visualizador 3D e Editor de PCB |
 | `src/ui/kicad/visor3d.ts`, `cena.ts`, `modelos3d.ts`, `texturas.ts` | O visualizador 3D em WebGL: cena, luzes e ambiente, modelos dos componentes, texturas da face (máscara, cobre, serigrafia e acabamento), vistas, explosão, seleção e posição de cada parte na tela |
 | `src/ui/kicad/editor2d.ts` | O editor de PCB em SVG: camadas, zonas, grade, cursor, painel de aparência e de propriedades |
-| `src/ui/kicad/miniaturas.ts` | As miniaturas 3D do catálogo, renderizadas sob demanda, começando pelas que estão na tela, e guardadas em memória |
+| `src/ui/kicad/miniaturas.ts` | As miniaturas 3D do catálogo, renderizadas sob demanda, começando pelas que estão na tela, e guardadas na memória e no IndexedDB do navegador |
 | `src/ui/pagina-placa.ts`, `pagina-lab.ts`, `catalogo.ts` | Placa, lab e catálogo |
-| `src/ui/cena3d` | O palco 3D compartilhado (câmera orbital, luz, sombras e ponteiro), os objetos da mesa (tapete, carretel, pontas, ferro, bandeja e fios), os módulos da bancada e o realce de partes |
+| `src/ui/cena3d` | O palco 3D compartilhado (câmera orbital, luz, sombras e ponteiro), a qualidade adaptativa (`qualidade.ts`), o cache de miniaturas (`cache-imagens.ts`), os objetos da mesa (tapete, carretel, pontas, ferro, bandeja e fios), os módulos da bancada e o realce de partes |
 | `src/ui/vitrine.ts` | A vitrine 3D, os rótulos, o jogo Ache a peça e o carrossel de placas |
 | `src/app/montagem.ts`, `src/ui/pagina-montagem.ts` | O kit de montagem: peças, estados, ordem, avanço automático, bandeja e cronômetro, e a tela com o ferro de solda |
 | `src/dados/bancada3d.ts`, `src/app/circuito.ts`, `src/app/pinagem.ts`, `src/ui/pagina-bancada.ts` | A bancada virtual: placas, módulos e missões, capacidades dos pinos, conferência das ligações, programas de simulação, pinos físicos lidos do PCB e a tela |
@@ -172,15 +177,15 @@ flowchart LR
 | `src/ui/fiacao.ts` | Diagrama de fiação animado e tabela de pinos |
 | `src/ui/simuladores` | Os 16 simuladores |
 | `src/i18n/textos.ts` | Textos da interface em português e inglês |
-| `src/css/estilo.css` | Tokens das quatro paletas nos dois temas, layout, janela no estilo KiCad, páginas, simuladores e responsivo |
-| `tests/unit` | Catálogo, partes desenhadas, projetos de PCB, labs, bancada, progresso salvo, rotas, navegador de placas, montagem, pinagem e missões da bancada virtual e quiz |
+| `src/css/estilo.css`, `src/css/fontes.css` | Tokens das quatro paletas nos dois temas, tipografia, layout editorial, janela no estilo KiCad, páginas, simuladores e responsivo; as fontes Newsreader, Inter e IBM Plex Mono |
+| `tests/unit` | Catálogo, partes desenhadas, projetos de PCB, labs, bancada, progresso salvo, rotas, placas vizinhas, montagem, pinagem e missões da bancada virtual, quiz e qualidade 3D |
 | `tests/e2e` | Interface de ponta a ponta com Playwright |
 
 ### Como uma placa vira um projeto de PCB
 
 Cada componente descreve só a posição, o tamanho em milímetros, a altura e a forma. O gerador classifica cada um num dos 38 modelos de footprint (QFN, QFP, SOIC, SOT, DIP, BGA, blindagem, conector, barra de pinos, slot, eletrolítico, MLCC, cristal, dissipador, soquete LGA e outros), dá a referência no padrão do KiCad (U, J, C, R, D, Y, SW, L, BT, HS), escolhe a biblioteca, gera os pads com o passo e o formato certos (incluindo matrizes BGA e LGA, bordas castelladas e contatos dourados de borda), detecta furos de fixação, liga pads vizinhos com trilhas octilineares em F.Cu e B.Cu com vias, costura as bordas com vias e preenche o plano de terra com isolamento. Tudo é determinístico: a mesma placa gera sempre o mesmo projeto.
 
-O visualizador 3D desenha a face da placa num canvas (máscara, cobre sob a máscara, trilhas, pads com acabamento, vias, furos e serigrafia) e usa outro canvas como mapa de metal e rugosidade, para que só o cobre exposto reflita. Os componentes são modelos em three.js com materiais físicos, iluminados por um ambiente de estúdio, sombras suaves e tone mapping ACES, renderizados só quando algo muda. O editor de PCB desenha o mesmo projeto em SVG, uma camada por grupo, com as cores do Pcbnew.
+O visualizador 3D desenha a face da placa num canvas (máscara, cobre sob a máscara, trilhas, pads com acabamento, vias, furos e serigrafia) e usa outro canvas como mapa de metal e rugosidade, para que só o cobre exposto reflita. Os componentes são modelos em three.js com materiais físicos, iluminados por um ambiente de estúdio, sombras suaves e tone mapping neutro (Khronos PBR Neutral), que mantém as cores reais das máscaras e dos conectores, renderizados só quando algo muda. A resolução acompanha o desempenho de cada quadro e as sombras do palco só são recalculadas quando um objeto se move, não quando a câmera gira. O editor de PCB desenha o mesmo projeto em SVG, uma camada por grupo, com as cores do Pcbnew.
 
 No build, o three.js, o catálogo de placas e o restante do app saem em três arquivos separados: quando só as placas mudam, o navegador reaproveita o three.js que já estava em cache.
 
@@ -213,21 +218,21 @@ Modificar, vender, redistribuir ou hospedar em outro endereço depende de autori
 
 ```bash
 npm run typecheck                 # TypeScript em modo estrito
-npm test                          # 1.260 testes unitários com Vitest
+npm test                          # 1.263 testes unitários com Vitest
 npx playwright install chromium
 npm run test:e2e                  # interface de ponta a ponta com Playwright
 ```
 
-Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e seguros para a rota, as sete categorias, cada uma com pelo menos dez placas, e a placa inicial), validam cada placa (textos nas duas línguas, toda parte com "o que é" e "para que serve", toda parte desenhada no 3D e todo componente dentro da placa), cada projeto de PCB (referências únicas no padrão do KiCad, bibliotecas, toda parte com footprint, pads, trilhas, vias e furos dentro da placa e trilhas só a 0°, 45° ou 90°), cada lab (placa, tema, partes e peças existentes, fiação, passos e código sem comentários), a bancada, o progresso salvo, as rotas, o navegador de placas (filtro sem acentos, vizinhas e seção atual), o kit de montagem de todas as placas (ordem, estados, Desafio, bandeja sem sobreposição), a pinagem das oito placas da bancada contra o PCB, as dez missões, a leitura segura da mesa salva e o quiz. Os testes de interface giram a placa nos três eixos no visualizador 3D, separam as peças, acendem uma parte no 3D e no editor de PCB, ligam e desligam camadas, percorrem o catálogo com as 132 placas, abrem placas novas no 3D, voltam para a página inicial pelo logo, marcam peças e passos, usam o monitor serial, andam pela fiação, testam busca, idioma e tema usam as laterais numa tela larga (filtro, troca de placa, índice da página e placas vizinhas), trocam a vista e os rótulos da vitrine, montam uma placa inteira com solda, trocam a placa da vitrine no mesmo palco 3D, abrem a lição pelo menu, ligam e executam uma missão na bancada virtual com o monitor serial e respondem o quiz e a comparação. O CI roda a auditoria de dependências, o TypeScript, os testes, o build e o Playwright a cada push.
+Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e seguros para a rota, as sete categorias, cada uma com pelo menos dez placas, e a placa inicial), validam cada placa (textos nas duas línguas, toda parte com "o que é" e "para que serve", toda parte desenhada no 3D e todo componente dentro da placa), cada projeto de PCB (referências únicas no padrão do KiCad, bibliotecas, toda parte com footprint, pads, trilhas, vias e furos dentro da placa e trilhas só a 0°, 45° ou 90°), cada lab (placa, tema, partes e peças existentes, fiação, passos e código sem comentários), a bancada, o progresso salvo, as rotas, as placas vizinhas, os níveis de qualidade 3D e a resolução dinâmica, o kit de montagem de todas as placas (ordem, estados, Desafio, bandeja sem sobreposição), a pinagem das oito placas da bancada contra o PCB, as dez missões, a leitura segura da mesa salva e o quiz. Os testes de interface giram a placa nos três eixos no visualizador 3D, separam as peças, acendem uma parte no 3D e no editor de PCB, ligam e desligam camadas, percorrem o catálogo com as 132 placas, abrem placas novas no 3D, voltam para a página inicial pelo logo, marcam peças e passos, usam o monitor serial, andam pela fiação, testam busca, idioma e tema pelo teclado, trocam tema, paleta, idioma e qualidade 3D no painel Ajustes, conferem que não há zoom fixo, que a vitrine ocupa a tela com o cabeçalho flutuando e que o menu continua visível no celular, trocam a vista e os rótulos da vitrine, montam uma placa inteira com solda, trocam a placa da vitrine no mesmo palco 3D, abrem a lição pelo menu, ligam e executam uma missão na bancada virtual com o monitor serial e respondem o quiz e a comparação. O CI roda a auditoria de dependências, o TypeScript, os testes, o build e o Playwright a cada push.
 
 ### Segurança
 
 - **Política de segurança de conteúdo** no build: só scripts, estilos e fontes do próprio site, sem `eval`, sem estilos embutidos no HTML, sem objetos e sem formulários.
 - **Nada de HTML montado a partir de texto:** a interface cria cada elemento pelo DOM, então nenhum conteúdo vira código.
-- **Leitura validada do navegador:** peças, labs, passos, a mesa da bancada virtual (peças, posições, pinos e cores), os recordes de montagem e o recorde do quiz são conferidos contra o catálogo, com limite de tamanho, e qualquer valor desconhecido é descartado.
+- **Leitura validada do navegador:** preferências (só valores conhecidos de idioma, tema, paleta e qualidade), miniaturas do cache (só imagens da versão atual), peças, labs, passos, a mesa da bancada virtual (peças, posições, pinos e cores), os recordes de montagem e o recorde do quiz são conferidos contra o catálogo, com limite de tamanho, e qualquer valor desconhecido é descartado.
 - **Rotas higienizadas:** o endereço só aceita letras, números e hífen e cai no catálogo se a placa não existir.
 - **Sem servidor, sem cookies e sem rastreadores.** O áudio do sintetizador, do buzzer da bancada e da música lofi é gerado no próprio navegador e só começa com um toque.
-- **Dependência única em produção:** só o three.js, com versão fixa. A interface usa as fontes do próprio sistema (inclusive a serifa dos títulos) e nada é baixado de fora. O Dependabot acompanha npm e GitHub Actions toda semana.
+- **Dependências de produção mínimas e fixas:** o three.js e os arquivos das fontes Newsreader, Inter e IBM Plex Mono (pacotes Fontsource, só o recorte latino), todos com versão fixa e empacotados no build, servidos pelo próprio site. Nada é baixado de fora. O Dependabot acompanha npm e GitHub Actions toda semana.
 
 ## Atalhos de teclado
 
@@ -426,7 +431,7 @@ Os testes unitários conferem o catálogo (pelo menos 132 placas, ids únicos e 
 ```
 src/
   app/                      estado, aparência, rotas, navegador de placas, cálculo da bancada, montagem, circuitos, pinagem e quiz
-  css/                      estilo.css com tokens, janela KiCad, páginas, simuladores e responsivo
+  css/                      estilo.css com tokens, layout editorial, janela KiCad, páginas, simuladores e responsivo; fontes.css
   dados/
     placas/                 as 132 placas por categoria e família, formas.ts e o catálogo
     laboratorios/           os 25 labs
@@ -437,9 +442,9 @@ src/
   pcb/                      modelo e gerador dos projetos de PCB
   ui/
     kicad/                  visualizador 3D, editor de PCB, janela e miniaturas
-    cena3d/                 palco 3D com inércia, movimento (voos, fumaça, ondas, contorno), objetos da mesa, módulos e miniaturas e realce de partes
+    cena3d/                 palco 3D com inércia, qualidade adaptativa, cache de miniaturas, movimento (voos, fumaça, ondas, contorno), objetos da mesa, módulos e realce de partes
     simuladores/            os 16 simuladores
-  main.ts                   ponto de entrada, rotas e atalhos de teclado
+  main.ts                   ponto de entrada, fontes, rotas e atalhos de teclado
 public/                     ícone e aparencia.js (tema e paleta antes da primeira pintura)
 tests/
   unit/                     Vitest
@@ -456,6 +461,9 @@ O Rumo depende de componentes com licenças próprias, que continuam valendo par
 | Componente | Uso no projeto | Licença |
 |---|---|---|
 | [three.js](https://threejs.org/) | Renderização 3D em WebGL | MIT |
+| [Newsreader](https://github.com/productiontype/Newsreader) (via [Fontsource](https://fontsource.org/)) | Títulos | SIL OFL 1.1 |
+| [Inter](https://github.com/rsms/inter) (via Fontsource) | Texto da interface e logotipos das placas 3D | SIL OFL 1.1 |
+| [IBM Plex Mono](https://github.com/IBM/plex) (via Fontsource) | Rótulos, pinos, código e serigrafia 3D | SIL OFL 1.1 |
 | [Vite](https://vite.dev/) | Servidor de desenvolvimento e build | MIT |
 | [TypeScript](https://www.typescriptlang.org/) | Linguagem e verificação de tipos | Apache-2.0 |
 | [Vitest](https://vitest.dev/) | Testes unitários | MIT |

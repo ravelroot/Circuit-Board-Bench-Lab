@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Placa } from '../../dados/tipos';
-import { capturarPng, densidadeDaTela, quandoOcioso } from '../cena3d/captura';
-import { renderizacaoLeve } from '../cena3d/qualidade';
+import { guardarImagem, lerImagem } from '../cena3d/cache-imagens';
+import { capturarImagem, densidadeDaTela, quandoOcioso } from '../cena3d/captura';
+import { ajustarCor, renderizacaoLeve } from '../cena3d/qualidade';
 import { h } from '../dom';
 import { construirCena, poseParaRotacao } from './cena';
 import { vistaEstatica } from './editor2d';
@@ -24,8 +25,7 @@ const obterRenderer = (): THREE.WebGLRenderer | null => {
     renderer = new THREE.WebGLRenderer({ antialias: !renderizacaoLeve(), alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(densidadeDaTela(1.5));
     renderer.setSize(LARGURA, ALTURA, false);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    ajustarCor(renderer, 1.3);
   } catch {
     renderer = null;
   }
@@ -40,7 +40,7 @@ const renderizar = (placa: Placa): Promise<string | null> => {
   const camera = new THREE.PerspectiveCamera(28, LARGURA / ALTURA, 1, cena.tamanho * 20);
   camera.position.set(0, 0, cena.tamanho * 1.6);
   r.render(cena.cena, camera);
-  const captura = capturarPng(r.domElement);
+  const captura = capturarImagem(r.domElement);
   cena.descartar();
   return captura;
 };
@@ -57,7 +57,12 @@ const proximo = (): { placa: Placa; img: HTMLImageElement } | undefined => {
 
 const gerar = async ({ placa, img }: { placa: Placa; img: HTMLImageElement }): Promise<void> => {
   if (!img.isConnected) return;
-  const url = prontas.get(placa.id) ?? (await renderizar(placa));
+  const chave = `placa:${placa.id}`;
+  let url = prontas.get(placa.id) ?? (await lerImagem(chave));
+  if (!url) {
+    url = await renderizar(placa);
+    if (url) void guardarImagem(chave, url);
+  }
   if (!url) return;
   prontas.set(placa.id, url);
   if (img.isConnected) img.src = url;

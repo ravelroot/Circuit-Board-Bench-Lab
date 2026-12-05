@@ -19,7 +19,7 @@ import {
 } from '../app/montagem';
 import { placaPorId } from '../dados/placas';
 import { tr, ui, type ChaveTexto } from '../i18n/textos';
-import { estilo, h, s, trocar, zoomDaPagina } from './dom';
+import { estilo, h, s, trocar } from './dom';
 import { icone } from './icones';
 import { construirCena } from './kicad/cena';
 import { bandeja, carretel, em, ferroDeSolda, tapete, tapeteAntiestatico } from './cena3d/objetos';
@@ -128,6 +128,7 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
     extensao: 420,
     rodaLivre: true,
     inclinacaoMax: 80,
+    recuoDireita: () => (painel.isConnected && getComputedStyle(painel).position === 'absolute' ? painel.offsetWidth + 32 : 0),
     apontador: {
       pegar: (ev) => comecarSolda(ev),
       soltar: () => cancelarSolda(),
@@ -183,7 +184,7 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
   contorno.grupo.visible = false;
   cena.conteudo.add(contorno.grupo);
 
-  const enquadrarBancada = (): { alvo: THREE.Vector3; distancia: number } => ({ alvo: new THREE.Vector3(0, (yPlaca + yBandeja) / 2 + 4, 0), distancia: Math.max(220, total * 1.7) });
+  const enquadrarBancada = (): { alvo: THREE.Vector3; distancia: number } => ({ alvo: new THREE.Vector3(0, (yPlaca + yBandeja) / 2 + 4, 0), distancia: Math.max(250, total * 2.05) });
   const enquadrarPlaca = (): { alvo: THREE.Vector3; distancia: number } => ({ alvo: new THREE.Vector3(0, yPlaca - 2, zPlaca), distancia: Math.max(140, Math.max(L * 1.15, A * 1.55) * 1.6) });
   const inicial = enquadrarBancada();
   palco.irPara({ ...inicial, inclinacao: 40, giro: -12 }, 0);
@@ -387,10 +388,9 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
       return;
     }
     const p = palco.projetar(ferro.grupo.position);
-    const z = zoomDaPagina();
     anelSolda.hidden = !p.frente;
     const carga = segurando ? Math.min(1, (performance.now() - segurando.t0) / TEMPO_SOLDA) : 0;
-    estilo(anelSolda, { transform: `translate(${(p.x / z).toFixed(1)}px, ${(p.y / z).toFixed(1)}px) translate(-50%, -50%)`, '--carga': carga.toFixed(3) });
+    estilo(anelSolda, { transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`, '--carga': carga.toFixed(3) });
     anelSolda.dataset.ativo = String(!!segurando);
   });
 
@@ -500,7 +500,7 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
     if (atual) {
       const caixa = lista.getBoundingClientRect();
       const r = atual.getBoundingClientRect();
-      if (r.top < caixa.top || r.bottom > caixa.bottom) lista.scrollTo({ top: lista.scrollTop + (r.top - caixa.top) / zoomDaPagina() - lista.clientHeight / 3, behavior: 'smooth' });
+      if (r.top < caixa.top || r.bottom > caixa.bottom) lista.scrollTo({ top: lista.scrollTop + (r.top - caixa.top) - lista.clientHeight / 3, behavior: 'smooth' });
     }
     chaveDesafio.setAttribute('aria-checked', String(montagem.desafio));
     const valor = chaveDesafio.querySelector('small');
@@ -688,8 +688,7 @@ export const montarPaginaMontagem = (ctx: Contexto, id: string): Pagina => {
     const r = palco.el.getBoundingClientRect();
     dica.hidden = false;
     dica.textContent = nome(peca.parte);
-    const z = zoomDaPagina();
-    estilo(dica, { transform: `translate(${((ev.clientX - r.left) / z + 14).toFixed(0)}px, ${((ev.clientY - r.top) / z + 12).toFixed(0)}px)` });
+    estilo(dica, { transform: `translate(${(ev.clientX - r.left + 14).toFixed(0)}px, ${(ev.clientY - r.top + 12).toFixed(0)}px)` });
     palco.tela.style.cursor = naBandejaAgora ? 'grab' : 'pointer';
   }
 

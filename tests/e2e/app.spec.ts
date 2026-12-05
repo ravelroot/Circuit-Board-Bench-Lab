@@ -12,6 +12,7 @@ test('abre na ESP32-S3 com bancada, vista 3D e os nove labs', async ({ page }) =
   await expect(page.locator('.cartao-parte')).toHaveCount(8);
   await expect(page.locator('#labs .ladrilho')).toHaveCount(9);
   await expect(page.locator('.janela-aba[data-aba="3d"]')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('.visor3d').scrollIntoViewIfNeeded();
   await expect(page.locator('.visor3d canvas')).toBeVisible();
   await expect(page.locator('.visor3d-status')).toContainText('esp32-s3.kicad_pcb');
 });
@@ -105,35 +106,50 @@ test('busca por lab, troca de idioma e tema pelo teclado', async ({ page }) => {
   await page.locator('.busca-campo').fill('ponte h');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/l298n/);
-  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.locator('.rodape-texto').click();
   await page.keyboard.press('l');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.keyboard.press('t');
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
 });
 
-test('troca a paleta pelo menu e pelo teclado e mantém a escolha', async ({ page }) => {
+test('o painel de ajustes troca tema, paleta e idioma e mantém a escolha', async ({ page }) => {
   await page.goto('./#/esp32-s3');
   const raiz = page.locator('html');
+  const ajustes = page.locator('.cabecalho .ajustes > button');
   await expect(raiz).not.toHaveAttribute('data-paleta', /.+/);
-  await page.locator('.cabecalho .paleta').click();
-  await expect(page.locator('.menu .menu-item')).toHaveCount(4);
-  await expect(page.locator('.menu')).toHaveText('');
-  await page.getByRole('menuitemradio', { name: 'Paleta Bento' }).click();
+  await ajustes.click();
+  const painel = page.locator('.ajustes-painel');
+  await expect(painel).toBeVisible();
+  await expect(painel.locator('.ajustes-paleta')).toHaveCount(4);
+  await painel.getByRole('radio', { name: 'Paleta Bento' }).click();
   await expect(raiz).toHaveAttribute('data-paleta', 'bento');
-  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await painel.getByRole('radio', { name: 'Escuro' }).click();
+  await expect(raiz).toHaveAttribute('data-tema', 'escuro');
+  await page.keyboard.press('Escape');
+  await expect(painel).toBeHidden();
+  await expect(ajustes).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('.rodape-texto').click();
   await page.keyboard.press('c');
   await expect(raiz).toHaveAttribute('data-paleta', 'sonda');
   await page.reload();
   await expect(raiz).toHaveAttribute('data-paleta', 'sonda');
-  await expect(page.locator('.barra-status')).toContainText('Paleta Sonda');
+  await page.locator('.cabecalho .ajustes > button').click();
+  await expect(page.locator('.ajustes-paleta[aria-checked="true"]')).toContainText('Sonda');
+  await page.locator('.ajustes-painel').getByRole('radio', { name: 'Leve' }).click();
+  await expect(page.locator('.ajustes-painel [data-grupo="qualidade"] [aria-checked="true"]')).toHaveText('Leve');
+  await expect(page.locator('.vitrine canvas')).toBeVisible();
+  await page.locator('.ajustes-painel').getByRole('radio', { name: 'English' }).click();
+  await expect(raiz).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.cabecalho .nav-link').first()).toHaveText('Boards');
 });
 
-test('mostra a marca e a barra de status', async ({ page }) => {
+test('mostra a marca e o rodapé', async ({ page }) => {
   await page.goto('./#/esp32-s3');
   await expect(page.locator('.marca-nome')).toHaveText('Rumo');
   await expect(page.locator('.heroi-titulo')).toHaveText('ESP32-S3 Labs');
-  await expect(page.locator('.barra-status')).toContainText('ESP32-S3 DevKitC-1');
+  await expect(page.locator('.rodape-site')).toContainText('Progresso salvo neste navegador');
+  await expect(page.locator('.rodape-site a')).toHaveAttribute('href', /github\.com/);
 });
 
 test('o logo Rumo volta para a página inicial de qualquer lugar', async ({ page }) => {
@@ -152,41 +168,37 @@ test('o logo Rumo volta para a página inicial de qualquer lugar', async ({ page
 });
 
 test('as novas placas abrem com vista 3D e editor de PCB', async ({ page }) => {
+  test.slow();
   for (const id of ['pi4', 'tmc2209', 'bme280', 'mt3608', 'teclado-60', 'meio-somador']) {
     await page.goto(`./#/${id}`);
+    await page.locator('.visor3d').scrollIntoViewIfNeeded();
     await expect(page.locator('.visor3d canvas')).toBeVisible();
     await expect(page.locator('.visor3d-status')).toContainText(`${id}.kicad_pcb`);
   }
 });
 
-test('em telas largas, as laterais navegam pelas placas e pela página', async ({ page }) => {
+test('sem zoom fixo: a vitrine ocupa a tela e o cabeçalho flutua sobre ela', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('./#/esp32-s3');
-  const esquerda = page.locator('.trilho-placas');
-  const direita = page.locator('.trilho-contexto');
-  await expect(esquerda).toBeVisible();
-  await expect(direita).toBeVisible();
-  await expect(page.locator('html')).toHaveCSS('zoom', '0.75');
-  await expect(esquerda.locator('.trilho-placa[aria-current="page"]')).toHaveAttribute('data-placa', 'esp32-s3');
-  await expect(direita.locator('.trilho-indice-item')).toHaveCount(5);
-  await expect(direita.locator('.trilho-indice-item[aria-current="location"]')).toHaveText(/Vitrine 3D/);
-  await direita.locator('.trilho-indice-item', { hasText: 'Laboratórios' }).click();
-  await expect(direita.locator('.trilho-indice-item[aria-current="location"]')).toHaveText(/Laboratórios/);
-  await esquerda.locator('.trilho-busca').fill('jetson');
-  await expect(esquerda.locator('.trilho-placa')).toHaveCount(1);
-  await esquerda.locator('.trilho-placa').click();
-  await expect(page).toHaveURL(/#\/jetson-nano$/);
-  await expect(page.locator('.heroi-titulo')).toContainText('JETSON');
-  await expect(direita).toContainText('Partes para conhecer');
-  await direita.locator('.trilho-vizinho.proxima').click();
-  await expect(page).toHaveURL(/#\/orange-pi-5$/);
-  await esquerda.locator('.trilho-busca').fill('');
-  await esquerda.locator('.trilho-todas').click();
-  await expect(page).toHaveURL(/#\/placas$/);
-  await expect(direita.locator('.trilho-indice-item')).toHaveCount(7);
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(esquerda).toBeHidden();
-  await expect(direita).toBeHidden();
+  await expect(page.locator('html')).toHaveCSS('zoom', '1');
+  const cabecalho = page.locator('.cabecalho');
+  await expect(cabecalho).toHaveCSS('position', 'fixed');
+  await expect(cabecalho).toHaveAttribute('data-rolado', 'false');
+  const palco = page.locator('.vitrine .palco3d');
+  await expect(palco).toBeVisible();
+  const caixa = await palco.boundingBox();
+  expect(caixa?.width ?? 0).toBeGreaterThan(1880);
+  expect(caixa?.height ?? 0).toBeGreaterThanOrEqual(1000);
+  await expect(page.locator('.trilho, .barra-status')).toHaveCount(0);
+  await page.mouse.wheel(0, 1400);
+  await expect(cabecalho).toHaveAttribute('data-rolado', 'true');
+  await expect(page.locator('#visao .kicker')).toContainText('Visão geral');
+  await page.goto('./#/bancada');
+  await expect(cabecalho).toHaveCSS('position', 'sticky');
+  await expect(page.locator('.topo-editorial .recurso')).toHaveCount(3);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.nav-principal')).toBeVisible();
+  await expect(page.locator('.cabecalho .nav-link', { hasText: 'Quiz' })).toBeVisible();
 });
 
 test('a vitrine 3D troca de vista, mostra rótulos e leva à montagem', async ({ page }) => {

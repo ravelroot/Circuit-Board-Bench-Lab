@@ -6,7 +6,8 @@ import { pecaPorId } from '../dados/pecas';
 import { placaPorId } from '../dados/placas';
 import type { Laboratorio, Placa } from '../dados/tipos';
 import { tr, ui } from '../i18n/textos';
-import { estilo, h, s, trocar, zoomDaPagina } from './dom';
+import { estilo, h, s, trocar } from './dom';
+import { kicker, revelar } from './editorial';
 import { icone } from './icones';
 import { montarJanela } from './kicad/janela';
 import { obterVitrine } from './vitrine';
@@ -45,14 +46,14 @@ const montarHeroi = (placa: Placa, labs: readonly Laboratorio[]): HTMLElement =>
 
   return h(
     'section',
-    { class: 'heroi', id: 'visao' },
+    { class: 'secao heroi', id: 'visao' },
     h(
       'div',
       { class: 'heroi-corpo' },
       h(
         'div',
         { class: 'heroi-texto' },
-        h('p', { class: 'heroi-kicker mono' }, `${tr(placa.fabricante)} · ${placa.nome} · ${ui('guiaBancada')}`),
+        kicker(1, `${ui('secaoVisao')} · ${tr(placa.fabricante)}`),
         h('h1', { class: 'heroi-titulo' }, placa.sigla, labs.length ? h('span', { class: 'destaque' }, ' Labs') : null),
         h('p', { class: 'heroi-verbos' }, labs.length ? ui('verbos') : ui('verbosSemLab')),
         h('p', { class: 'heroi-resumo' }, tr(placa.resumo)),
@@ -63,7 +64,7 @@ const montarHeroi = (placa: Placa, labs: readonly Laboratorio[]): HTMLElement =>
   );
 };
 
-const montarBancada = (ctx: Contexto, placa: Placa, labs: readonly Laboratorio[]): HTMLElement => {
+const montarBancada = (ctx: Contexto, placa: Placa, labs: readonly Laboratorio[], numero: number): HTMLElement => {
   const { loja } = ctx;
   const usos = pecasUsadas(labs);
   const busca = h('input', { class: 'campo', type: 'search', placeholder: ui('buscarPeca'), 'aria-label': ui('buscarPeca') });
@@ -110,6 +111,7 @@ const montarBancada = (ctx: Contexto, placa: Placa, labs: readonly Laboratorio[]
   return h(
     'section',
     { class: 'secao bancada', id: 'bancada' },
+    kicker(numero, ui('secaoBancada')),
     h('h2', { class: 'titulo-secao grande' }, ui('oQueTemBancada')),
     h(
       'div',
@@ -137,7 +139,7 @@ interface Conheca {
   readonly destruir: () => void;
 }
 
-const montarConheca = (placa: Placa, labs: readonly Laboratorio[]): Conheca => {
+const montarConheca = (placa: Placa, labs: readonly Laboratorio[], numero: number): Conheca => {
   let escolhida: string | null = null;
   const visor = montarJanela(placa, {
     nomeParte: (id) => tr(placa.partes.find((p) => p.id === id)?.nome ?? id),
@@ -176,8 +178,7 @@ const montarConheca = (placa: Placa, labs: readonly Laboratorio[]): Conheca => {
       linhas.replaceChildren();
       if (getComputedStyle(linhas).display === 'none') return;
       const base = grade.getBoundingClientRect();
-      const z = zoomDaPagina();
-      estilo(linhas, { width: `${base.width / z}px`, height: `${base.height / z}px` });
+      estilo(linhas, { width: `${base.width}px`, height: `${base.height}px` });
       linhas.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
       for (const [id, cartao] of cartoes) {
         const alvo = visor.retangulo(id);
@@ -220,7 +221,7 @@ const montarConheca = (placa: Placa, labs: readonly Laboratorio[]): Conheca => {
   const el = h(
     'section',
     { class: 'secao conheca', id: 'conheca' },
-    h('header', { class: 'secao-topo' }, h('h2', { class: 'titulo-secao grande' }, ui('conhecaPlaca')), h('p', {}, ui('conhecaResumo', { n: placa.partes.length }))),
+    h('header', { class: 'secao-topo' }, h('div', {}, kicker(numero, ui('secaoConheca')), h('h2', { class: 'titulo-secao grande' }, ui('conhecaPlaca'))), h('p', {}, ui('conhecaResumo', { n: placa.partes.length }))),
     grade,
   );
   return {
@@ -235,7 +236,7 @@ const montarConheca = (placa: Placa, labs: readonly Laboratorio[]): Conheca => {
   };
 };
 
-const montarMapa = (ctx: Contexto, placa: Placa, labs: readonly Laboratorio[]): HTMLElement => {
+const montarMapa = (ctx: Contexto, placa: Placa, labs: readonly Laboratorio[], numero: number): HTMLElement => {
   const { loja } = ctx;
   const corpo = h('div', { class: 'mapa-temas' });
   const desenhar = (): void => {
@@ -266,7 +267,7 @@ const montarMapa = (ctx: Contexto, placa: Placa, labs: readonly Laboratorio[]): 
     h(
       'header',
       { class: 'secao-topo' },
-      h('h2', { class: 'titulo-secao grande' }, ui('todosLabs')),
+      h('div', {}, kicker(numero, ui('secaoLabs')), h('h2', { class: 'titulo-secao grande' }, ui('todosLabs'))),
       h(
         'ul',
         { class: 'legenda' },
@@ -285,16 +286,20 @@ export const montarPaginaPlaca = (ctx: Contexto, id: string): Pagina => {
   if (!placa) return { el: h('p', {}, ui('naoEncontrada')), destruir: () => undefined };
   const labs = labsDaPlaca(placa.id);
   const vitrine = obterVitrine(ctx, placa);
-  const conheca = montarConheca(placa, labs);
+  const comLabs = labs.length > 0;
+  const conheca = montarConheca(placa, labs, comLabs ? 3 : 2);
   const el = h(
     'div',
     { class: `pagina-placa${vitrine.adotada ? ' continua' : ''}`, 'data-placa': placa.id },
     vitrine.el,
-    montarHeroi(placa, labs),
-    labs.length ? montarBancada(ctx, placa, labs) : null,
-    conheca.el,
-    labs.length ? montarMapa(ctx, placa, labs) : null,
-    h('footer', { class: 'rodape' }, h('button', { class: 'botao', type: 'button', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, icone('cima', 'icone mini'), ui('voltarTopo'))),
+    h(
+      'div',
+      { class: 'pagina-placa-secoes' },
+      revelar(montarHeroi(placa, labs)),
+      comLabs ? revelar(montarBancada(ctx, placa, labs, 2)) : null,
+      revelar(conheca.el),
+      comLabs ? revelar(montarMapa(ctx, placa, labs, 4)) : null,
+    ),
   );
   return {
     el,

@@ -147,7 +147,7 @@ const desenharSerigrafia = (g: CanvasRenderingContext2D, p: ProjetoPcb, fps: rea
     g.fillText(f.ref, f.refPos.x, f.refPos.y);
   }
   for (const t of p.textos) {
-    g.font = `700 ${t.tamanho}px "Bricolage Grotesque Variable", "Instrument Sans Variable", sans-serif`;
+    g.font = `700 ${t.tamanho}px "Inter Variable", system-ui, sans-serif`;
     g.fillText(t.texto, t.x, t.y);
   }
 };

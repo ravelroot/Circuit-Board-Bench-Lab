@@ -3,6 +3,7 @@ import { gerarQuiz, pontuar, sorteio, type Pergunta } from '../app/quiz';
 import { placaPorId, PLACAS } from '../dados/placas';
 import { tr, ui } from '../i18n/textos';
 import { h, trocar } from './dom';
+import { topoEditorial } from './editorial';
 import { icone } from './icones';
 
 const CHAVE = 'rumo:quiz';
@@ -106,7 +107,7 @@ export const montarPaginaQuiz = (ctx: Contexto, idPlaca: string | null): Pagina 
   const el = h(
     'div',
     { class: 'pagina-quiz' },
-    h('header', { class: 'bancada3d-topo' }, h('p', { class: 'heroi-kicker mono' }, ui('kickerQuiz')), h('h1', { class: 'bancada3d-titulo' }, placa ? ui('quizDaPlaca', { nome: placa.nome }) : ui('tituloQuiz')), h('p', {}, ui('resumoQuiz'))),
+    topoEditorial(2, ui('kickerQuiz'), placa ? ui('quizDaPlaca', { nome: placa.nome }) : ui('tituloQuiz'), ui('resumoQuiz')),
     h('section', { class: 'secao quiz' }, escopo, corpo),
   );
   return { el, destruir: () => undefined };

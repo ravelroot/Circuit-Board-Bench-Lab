@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { Placa } from '../../dados/tipos';
 import { projetoDe } from '../../pcb/gerador';
 import type { ProjetoPcb } from '../../pcb/modelo';
-import { resolucaoDeTextura } from '../cena3d/qualidade';
+import { resolucaoDeTextura, tamanhoDaSombra } from '../cena3d/qualidade';
 import { construirModelo, Fabrica } from './modelos3d';
 import { desenharFace, desenharPbr } from './texturas';
 
@@ -56,9 +56,11 @@ export const construirCena = (placa: Placa, renderer: THREE.WebGLRenderer, textu
   cena.add(new THREE.HemisphereLight('#ffffff', '#4a4a58', 1.1));
   const chave = new THREE.DirectionalLight('#ffffff', 2.6);
   chave.position.set(-0.55 * tamanho, 0.75 * tamanho, 1.6 * tamanho);
-  if (sombras) {
+  const sombra = sombras ? tamanhoDaSombra() : 0;
+  if (sombra > 0) {
     chave.castShadow = true;
-    chave.shadow.mapSize.set(2048, 2048);
+    chave.shadow.mapSize.set(sombra, sombra);
+    chave.shadow.radius = 3;
     const sc = chave.shadow.camera;
     sc.left = -tamanho * 0.8;
     sc.right = tamanho * 0.8;
@@ -102,7 +104,7 @@ export const construirCena = (placa: Placa, renderer: THREE.WebGLRenderer, textu
   const modelos = projeto.footprints.map((f) => construirModelo(f, projeto, fab));
   for (const m of modelos) componentes.add(m);
   conteudo.add(componentes);
-  if (!sombras) cena.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
+  if (!sombra) cena.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
 
   return {
     cena,

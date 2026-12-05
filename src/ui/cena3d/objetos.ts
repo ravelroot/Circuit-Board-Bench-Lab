@@ -57,37 +57,62 @@ export interface OpcoesTapete {
   readonly reguas?: boolean;
 }
 
-export const tapete = (o: OpcoesTapete, renderer: THREE.WebGLRenderer): THREE.Mesh => {
-  const px = Math.min(4, resolucaoDeTextura(2048) / Math.max(o.largura, o.altura));
-  const [c, g] = canvas(Math.round(o.largura * px), Math.round(o.altura * px));
+const LADRILHO_MM = 50;
+
+const gradeDoTapete = (o: OpcoesTapete, renderer: THREE.WebGLRenderer): THREE.CanvasTexture => {
+  const lado = resolucaoDeTextura(1024) >= 1024 ? 1024 : 512;
+  const k = lado / LADRILHO_MM;
+  const [c, g] = canvas(lado, lado);
   g.fillStyle = o.cor;
-  g.fillRect(0, 0, c.width, c.height);
-  for (let mm = 0; mm <= Math.max(o.largura, o.altura); mm += 10) {
-    const forte = mm % 50 === 0;
-    g.strokeStyle = forte ? o.forte : o.linha;
-    g.lineWidth = forte ? 1.6 : 0.8;
-    g.beginPath();
-    if (mm <= o.largura) {
-      g.moveTo(mm * px, 0);
-      g.lineTo(mm * px, c.height);
-    }
-    if (mm <= o.altura) {
-      g.moveTo(0, mm * px);
-      g.lineTo(c.width, mm * px);
-    }
-    g.stroke();
+  g.fillRect(0, 0, lado, lado);
+  g.strokeStyle = o.linha;
+  g.lineWidth = Math.max(1, 0.14 * k);
+  g.beginPath();
+  for (let mm = 10; mm < LADRILHO_MM; mm += 10) {
+    g.moveTo(mm * k, 0);
+    g.lineTo(mm * k, lado);
+    g.moveTo(0, mm * k);
+    g.lineTo(lado, mm * k);
   }
-  if (o.reguas) {
-    g.fillStyle = o.forte;
-    g.font = `${Math.round(3.2 * px)}px ui-monospace, monospace`;
-    for (let mm = 50; mm < o.largura; mm += 50) g.fillText(String(mm / 10), mm * px + 4, c.height - 4 * px);
-    for (let mm = 50; mm < o.altura; mm += 50) g.fillText(String(mm / 10), 4, c.height - mm * px - 4);
+  g.stroke();
+  g.strokeStyle = o.forte;
+  g.lineWidth = Math.max(2, 0.3 * k);
+  g.beginPath();
+  for (const borda of [0, lado]) {
+    g.moveTo(borda, 0);
+    g.lineTo(borda, lado);
+    g.moveTo(0, borda);
+    g.lineTo(lado, borda);
   }
-  const topo = new THREE.MeshStandardMaterial({ map: texturaDe(c, renderer), roughness: 0.92, metalness: 0 });
+  g.stroke();
+  const t = texturaDe(c, renderer);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(o.largura / LADRILHO_MM, o.altura / LADRILHO_MM);
+  return t;
+};
+
+const reguasDoTapete = (o: OpcoesTapete, renderer: THREE.WebGLRenderer): THREE.Mesh => {
+  const px = Math.min(3, resolucaoDeTextura(2048) / Math.max(o.largura, o.altura));
+  const [c, g] = canvas(Math.round(o.largura * px), Math.round(o.altura * px));
+  g.fillStyle = o.forte;
+  g.font = `${Math.round(3.4 * px)}px "IBM Plex Mono", ui-monospace, monospace`;
+  for (let mm = LADRILHO_MM; mm < o.largura; mm += LADRILHO_MM) g.fillText(String(mm / 10), mm * px + 4, c.height - 4 * px);
+  for (let mm = LADRILHO_MM; mm < o.altura; mm += LADRILHO_MM) g.fillText(String(mm / 10), 4, c.height - mm * px - 4);
+  const material = new THREE.MeshStandardMaterial({ map: texturaDe(c, renderer), transparent: true, depthWrite: false, roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1 });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(o.largura, o.altura), material);
+  m.position.z = 1.01;
+  m.receiveShadow = true;
+  return m;
+};
+
+export const tapete = (o: OpcoesTapete, renderer: THREE.WebGLRenderer): THREE.Mesh => {
+  const topo = new THREE.MeshStandardMaterial({ map: gradeDoTapete(o, renderer), roughness: 0.92, metalness: 0 });
   const lado = cor(o.cor, 0, 0.9);
   const m = new THREE.Mesh(new THREE.BoxGeometry(o.largura, o.altura, 2), [lado, lado, lado, lado, topo, lado]);
   m.position.z = -1;
   m.receiveShadow = true;
+  if (o.reguas) m.add(reguasDoTapete(o, renderer));
   return m;
 };
 

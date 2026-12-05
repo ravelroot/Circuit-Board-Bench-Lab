@@ -1,3 +1,4 @@
+import './css/fontes.css';
 import './css/estilo.css';
 import { aplicarAparencia, proximaPaleta } from './app/aparencia';
 import type { Contexto, Pagina } from './app/contexto';
@@ -9,9 +10,8 @@ import { pecaPorId } from './dados/pecas';
 import { PLACA_INICIAL, placaPorId, PLACAS } from './dados/placas';
 import { definirIdioma, ui } from './i18n/textos';
 import { montarCabecalho } from './ui/cabecalho';
+import { montarRodape } from './ui/rodape';
 import { montarCatalogo } from './ui/catalogo';
-import { montarLaterais } from './ui/laterais';
-import { montarBarraStatus } from './ui/barra-status';
 import { montarAjuda, montarBusca } from './ui/dialogos';
 import { h } from './ui/dom';
 import { montarPaginaLab } from './ui/pagina-lab';
@@ -22,6 +22,7 @@ import { montarPaginaQuiz } from './ui/pagina-quiz';
 import { montarPaginaComparar } from './ui/pagina-comparar';
 import { missaoPorId } from './dados/bancada3d';
 import { alternarLofi } from './ui/lofi';
+import { preferirNivel } from './ui/cena3d/qualidade';
 
 const catalogo = {
   placa: (id: string) => placaPorId(id) !== undefined,
@@ -47,14 +48,17 @@ const navegar = (rota: Rota): void => {
 const ctx: Contexto = { loja, navegar };
 
 definirIdioma(loja.atual.idioma);
+preferirNivel(loja.atual.qualidade);
+loja.assinar((e, a) => {
+  if (e.idioma !== a.idioma) definirIdioma(e.idioma);
+  if (e.qualidade !== a.qualidade) preferirNivel(e.qualidade);
+});
 
 const aplicarTema = (): void => aplicarAparencia(loja.atual.tema, loja.atual.paleta);
 aplicarTema();
 
 const palco = h('main', { class: 'pagina', id: 'conteudo' });
-const laterais = montarLaterais(ctx);
-const moldura = h('div', { class: 'moldura' }, laterais.esquerda, palco, laterais.direita);
-const app = h('div', { class: 'app' }, montarCabecalho(ctx), moldura, montarBarraStatus(ctx), montarBusca(ctx), montarAjuda(ctx));
+const app = h('div', { class: 'app' }, montarCabecalho(ctx), palco, montarRodape(ctx), montarBusca(ctx), montarAjuda(ctx));
 let atual: Pagina | null = null;
 
 const titulo = (): string => {
@@ -83,16 +87,14 @@ const desenhar = (rolar: boolean): void => {
   else if (rota.pagina === 'quiz') atual = montarPaginaQuiz(ctx, rota.placa);
   else if (rota.pagina === 'comparar') atual = montarPaginaComparar(ctx, rota.placa, rota.extra ?? null);
   else atual = montarCatalogo(ctx);
-  moldura.dataset.pagina = rota.pagina;
+  app.dataset.pagina = rota.pagina;
   palco.replaceChildren(atual.el);
-  laterais.atualizar();
   document.title = titulo();
   if (rolar) window.scrollTo({ top: 0 });
 };
 
 loja.assinar((e, a) => {
-  if (e.idioma !== a.idioma) {
-    definirIdioma(e.idioma);
+  if (e.idioma !== a.idioma || e.qualidade !== a.qualidade) {
     desenhar(false);
   } else if (!mesmaRota(e.rota, a.rota)) {
     desenhar(true);
@@ -159,7 +161,14 @@ document.addEventListener('keydown', (ev) => {
   acao();
 });
 
+const fontesProntas = (): Promise<unknown> =>
+  Promise.race([
+    Promise.all(['500 16px "IBM Plex Mono"', '700 16px "Inter Variable"', '400 16px "Newsreader Variable"'].map((f) => document.fonts.load(f))).catch(() => undefined),
+    new Promise((resolver) => window.setTimeout(resolver, 1500)),
+  ]);
+
 if (!location.hash) history.replaceState(null, '', caminho(loja.atual.rota));
-desenhar(false);
-const raiz = document.getElementById('app');
-if (raiz) raiz.replaceWith(app);
+void fontesProntas().then(() => {
+  desenhar(false);
+  document.getElementById('app')?.replaceWith(app);
+});

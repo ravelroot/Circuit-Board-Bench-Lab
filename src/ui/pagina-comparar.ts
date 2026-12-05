@@ -5,6 +5,7 @@ import { placaPorId, PLACAS } from '../dados/placas';
 import type { Placa } from '../dados/tipos';
 import { nomeCategoria, ORDEM_CATEGORIAS, tr, ui } from '../i18n/textos';
 import { h } from './dom';
+import { topoEditorial } from './editorial';
 import { icone } from './icones';
 import { miniatura } from './kicad/miniaturas';
 
@@ -66,7 +67,7 @@ export const montarPaginaComparar = (ctx: Contexto, idA: string | null, idB: str
   const el = h(
     'div',
     { class: 'pagina-comparar' },
-    h('header', { class: 'bancada3d-topo' }, h('p', { class: 'heroi-kicker mono' }, ui('kickerComparar')), h('h1', { class: 'bancada3d-titulo' }, ui('tituloComparar')), h('p', {}, ui('resumoComparar'))),
+    topoEditorial(3, ui('kickerComparar'), ui('tituloComparar'), ui('resumoComparar')),
     h(
       'section',
       { class: 'secao comparar' },

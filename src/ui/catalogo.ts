@@ -3,12 +3,13 @@ import { labsDaPlaca } from '../dados/laboratorios';
 import { PLACAS } from '../dados/placas';
 import { nomeCategoria, ORDEM_CATEGORIAS, tr, ui } from '../i18n/textos';
 import { h } from './dom';
+import { revelar } from './editorial';
 import { miniatura } from './kicad/miniaturas';
 
 export const montarCatalogo = (ctx: Contexto): Pagina => {
   const grupos = ORDEM_CATEGORIAS.map((cat) => {
     const placas = PLACAS.filter((p) => p.categoria === cat);
-    return h(
+    return revelar(h(
       'section',
       { class: 'catalogo-grupo', id: `grupo-${cat}`, 'aria-labelledby': `cat-${cat}` },
       h('header', { class: 'catalogo-grupo-topo' }, h('h2', { class: 'titulo-secao', id: `cat-${cat}` }, nomeCategoria(cat)), h('span', { class: 'rotulo' }, String(placas.length))),
@@ -31,7 +32,7 @@ export const montarCatalogo = (ctx: Contexto): Pagina => {
           );
         }),
       ),
-    );
+    ));
   });
   const el = h(
     'div',

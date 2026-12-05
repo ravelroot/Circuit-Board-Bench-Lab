@@ -13,10 +13,10 @@ const paraDataUrl = (blob: Blob): Promise<string | null> =>
     leitor.readAsDataURL(blob);
   });
 
-export const capturarPng = (tela: HTMLCanvasElement): Promise<string | null> =>
+export const capturarImagem = (tela: HTMLCanvasElement): Promise<string | null> =>
   new Promise((resolver) => {
     try {
-      tela.toBlob((blob) => resolver(blob ? paraDataUrl(blob) : null), 'image/png');
+      tela.toBlob((blob) => resolver(blob ? paraDataUrl(blob) : null), 'image/webp', 0.92);
     } catch {
       resolver(null);
     }

@@ -3,7 +3,7 @@ import type { Contexto } from '../app/contexto';
 import { PLACAS } from '../dados/placas';
 import type { CorPlaca, Placa } from '../dados/tipos';
 import { tr, ui, type ChaveTexto } from '../i18n/textos';
-import { estilo, h, trocar, zoomDaPagina } from './dom';
+import { estilo, h, trocar } from './dom';
 import { icone } from './icones';
 import { construirCena, type Cena } from './kicad/cena';
 import { miniatura } from './kicad/miniaturas';
@@ -84,7 +84,7 @@ export const montarCarrossel = (ctx: Contexto, placa: Placa, aoEscolher?: (p: Pl
 const centralizarCarrossel = (trilho: HTMLElement, suave: boolean): void => {
   const atual = trilho.querySelector<HTMLElement>('[aria-current="page"]');
   if (!atual || !trilho.isConnected) return;
-  const destino = trilho.scrollLeft + (atual.getBoundingClientRect().left - trilho.getBoundingClientRect().left) / zoomDaPagina() - (trilho.clientWidth - atual.clientWidth) / 2;
+  const destino = trilho.scrollLeft + (atual.getBoundingClientRect().left - trilho.getBoundingClientRect().left) - (trilho.clientWidth - atual.clientWidth) / 2;
   trilho.scrollTo({ left: destino, behavior: suave && !movimentoReduzido() ? 'smooth' : 'auto' });
 };
 
@@ -221,12 +221,11 @@ export const montarVitrine = (ctx: Contexto, inicial: Placa): Vitrine => {
   p3.aoDesenhar(() => {
     if (!rotulos || jogo || !atual) return;
     if (!centros.size) recalcularCentros();
-    const z = zoomDaPagina();
     for (const [id, b] of chips) {
       const local = centros.get(id);
       if (!local) continue;
       const p = p3.projetar(atual.placa3d.localToWorld(projetado.copy(local)));
-      estilo(b, { transform: `translate(${(p.x / z).toFixed(1)}px, ${(p.y / z).toFixed(1)}px) translate(-50%, -130%)` });
+      estilo(b, { transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -130%)` });
       b.hidden = !p.frente;
     }
   });
@@ -533,8 +532,7 @@ export const montarVitrine = (ctx: Contexto, inicial: Placa): Vitrine => {
     const r = p3.el.getBoundingClientRect();
     dica.hidden = false;
     dica.textContent = nomeParte(parte);
-    const z = zoomDaPagina();
-    estilo(dica, { transform: `translate(${((ev.clientX - r.left) / z + 14).toFixed(0)}px, ${((ev.clientY - r.top) / z + 12).toFixed(0)}px)` });
+    estilo(dica, { transform: `translate(${(ev.clientX - r.left + 14).toFixed(0)}px, ${(ev.clientY - r.top + 12).toFixed(0)}px)` });
     p3.tela.style.cursor = 'pointer';
   }
 

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { Placa } from '../../dados/tipos';
 import type { Footprint } from '../../pcb/modelo';
 import { ui, type ChaveTexto } from '../../i18n/textos';
-import { h, s, trocar, zoomDaPagina } from '../dom';
-import { densidadeDoPalco, renderizacaoLeve } from '../cena3d/qualidade';
+import { h, s, trocar } from '../dom';
+import { ajustarCor, renderizacaoLeve, resolucaoAdaptativa, tamanhoDaSombra } from '../cena3d/qualidade';
 import { icone } from '../icones';
 import { construirCena, liberarAmbiente, poseParaRotacao, type Cena, type OpcoesFace } from './cena';
 
@@ -69,12 +69,10 @@ export const montarVisor3d = (placa: Placa, opcoes: OpcoesVisor3d): Visor3d | nu
   } catch {
     return null;
   }
-  renderer.setPixelRatio(densidadeDoPalco(Math.max(1, Math.min((window.devicePixelRatio || 1) * zoomDaPagina(), 2))));
-  renderer.shadowMap.enabled = !renderizacaoLeve();
+  const resolucao = resolucaoAdaptativa((densidade) => renderer.setPixelRatio(densidade));
+  renderer.shadowMap.enabled = tamanhoDaSombra() > 0;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  ajustarCor(renderer, 1.28);
   renderer.domElement.classList.add('visor3d-canvas');
 
   const pose: Pose = { ...POSE_INICIAL };
@@ -87,6 +85,8 @@ export const montarVisor3d = (placa: Placa, opcoes: OpcoesVisor3d): Visor3d | nu
   let ortografica = false;
   let agendado = false;
   let ultimo = 0;
+  let visivel = false;
+  let pendente = false;
   let escolhida: string | null = null;
   let caixaSelecao: THREE.Box3Helper | null = null;
   const ouvintes = new Set<() => void>();
@@ -258,6 +258,7 @@ export const montarVisor3d = (placa: Placa, opcoes: OpcoesVisor3d): Visor3d | nu
   const desenhar = (agora: number): void => {
     agendado = false;
     if (!cena) return;
+    if (ultimo) resolucao.medir(agora - ultimo);
     const dt = ultimo ? Math.min(64, agora - ultimo) : 16;
     ultimo = agora;
     let animando = false;
@@ -281,11 +282,18 @@ export const montarVisor3d = (placa: Placa, opcoes: OpcoesVisor3d): Visor3d | nu
     desenharEixos();
     for (const fn of ouvintes) fn();
     if (animando) pedir();
-    else ultimo = 0;
+    else {
+      ultimo = 0;
+      if (resolucao.repouso()) pedir();
+    }
   };
 
   const pedir = (): void => {
     if (agendado) return;
+    if (!visivel) {
+      pendente = true;
+      return;
+    }
     agendado = true;
     requestAnimationFrame(desenhar);
   };
@@ -480,11 +488,25 @@ export const montarVisor3d = (placa: Placa, opcoes: OpcoesVisor3d): Visor3d | nu
       atualizarSelecao();
     }
   };
-  const fontes = Promise.all([document.fonts.load('500 16px "IBM Plex Mono"'), document.fonts.load('700 16px "Bricolage Grotesque Variable"')]).catch(() => undefined);
   let vivo = true;
-  void fontes.then(() => {
-    if (vivo) requestAnimationFrame(montar);
-  });
+  let montado = false;
+  const vigia = new IntersectionObserver(
+    ([entrada]) => {
+      visivel = entrada?.isIntersecting ?? false;
+      if (visivel && !montado) {
+        montado = true;
+        requestAnimationFrame(() => {
+          if (vivo) montar();
+        });
+      }
+      if (visivel && pendente) {
+        pendente = false;
+        pedir();
+      }
+    },
+    { rootMargin: '320px 0px' },
+  );
+  vigia.observe(palco);
   sincronizarControles();
 
   const projetar = (v: THREE.Vector3, r: DOMRect): [number, number] => {
@@ -537,6 +559,7 @@ export const montarVisor3d = (placa: Placa, opcoes: OpcoesVisor3d): Visor3d | nu
       vivo = false;
       girando = false;
       observador.disconnect();
+      vigia.disconnect();
       ouvintes.clear();
       cancelAnimationFrame(quadroHover);
       descartarRealces();

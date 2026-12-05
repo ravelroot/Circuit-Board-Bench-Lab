@@ -27,7 +27,8 @@ import { nomeBase, pinosDaPlaca, pinosDoModulo } from '../app/pinagem';
 import { missaoPorId, MISSOES, moduloPorTipo, MODULOS, placaBancada, PLACAS_BANCADA, type GrupoModulo, type Missao, type TipoModulo } from '../dados/bancada3d';
 import { placaPorId } from '../dados/placas';
 import { idiomaAtual, tr, ui, type ChaveTexto } from '../i18n/textos';
-import { copiarTexto, estilo, h, trocar, zoomDaPagina } from './dom';
+import { copiarTexto, estilo, h, trocar } from './dom';
+import { listaRecursos, revelar, topoEditorial } from './editorial';
 import { icone, type NomeIcone } from './icones';
 import { construirCena, type Cena } from './kicad/cena';
 import { miniatura } from './kicad/miniaturas';
@@ -171,8 +172,14 @@ export const montarPaginaBancada = (ctx: Contexto, idMissao: string | null): Pag
   const botaoVista = h('button', { class: 'botao', type: 'button', 'aria-pressed': 'false', onclick: () => alternarVista() }, ui('vistaDeCima'));
   const botaoSom = h('button', { class: 'botao', type: 'button', 'aria-pressed': String(som), onclick: () => { som = !som; gravar(); if (!som) silenciar(); desenharBarra(); } });
   const botaoLofi = h('button', { class: 'botao', type: 'button', onclick: () => alternarLofi() }, ui('lofi'));
-  const botaoTela = h('button', { class: 'botao', type: 'button', onclick: () => alternarTelaCheia() }, icone('centralizar', 'icone mini'), ui('telaCheia'));
-  const barra = h('div', { class: 'bancada3d-barra' }, seletor, tituloMissao, h('div', { class: 'bancada3d-acoes' }, botaoRodar, botaoLigar, botaoRemover, botaoVista, botaoSom, botaoLofi, botaoTela));
+  const botaoTela = h('button', { class: 'botao', type: 'button', onclick: () => alternarTelaCheia() }, icone('expandir', 'icone mini'), ui('telaCheia'));
+  const caixaMissoes = h('label', { class: 'bancada3d-missoes-caixa' }, icone('bandeira', 'icone mini'), h('span', {}, ui('missoes')), seletor);
+  const barra = h(
+    'div',
+    { class: 'bancada3d-barra' },
+    h('div', { class: 'bancada3d-barra-topo' }, caixaMissoes, tituloMissao),
+    h('div', { class: 'bancada3d-acoes' }, botaoRodar, botaoLigar, botaoRemover, botaoVista, botaoSom, botaoLofi, botaoTela),
+  );
 
   const montarPecas = (): HTMLElement => {
     const adicionarBotao = (tipo: 'placa' | 'modulo', ref: string, visual: Node, nome: string, extra: string): HTMLButtonElement =>
@@ -451,7 +458,7 @@ export const montarPaginaBancada = (ctx: Contexto, idMissao: string | null): Pag
     palco.irPara(deCima ? { inclinacao: 2, giro: 0 } : { inclinacao: 50, giro: -14 });
   };
 
-  const container = h('div', { class: 'bancada3d' });
+  const container = revelar(h('div', { class: 'bancada3d' }));
   const alternarTelaCheia = (): void => {
     if (document.fullscreenElement) void document.exitFullscreen?.();
     else void container.requestFullscreen?.().catch(() => avisar(ui('semTelaCheia')));
@@ -646,9 +653,8 @@ export const montarPaginaBancada = (ctx: Contexto, idMissao: string | null): Pag
     const caixa = new THREE.Box3().setFromObject(i3.grupo);
     const topo = new THREE.Vector3((caixa.min.x + caixa.max.x) / 2, caixa.max.y, caixa.max.z + 4);
     const p = palco.projetar(topo);
-    const z = zoomDaPagina();
     selecaoFlutua.hidden = !p.frente;
-    estilo(selecaoFlutua, { transform: `translate(${(p.x / z).toFixed(1)}px, ${(p.y / z).toFixed(1)}px) translate(-50%, -130%)` });
+    estilo(selecaoFlutua, { transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -130%)` });
   });
 
   const raycastPino = (ev: PointerEvent): Ponta | null => {
@@ -811,8 +817,7 @@ export const montarPaginaBancada = (ctx: Contexto, idMissao: string | null): Pag
       trocar(dica, h('strong', {}, nome), h('span', {}, descricao), h('small', {}, item ? nomeItem(item) : ''));
       dica.hidden = false;
       const r = palco.el.getBoundingClientRect();
-      const z = zoomDaPagina();
-      estilo(dica, { transform: `translate(${((ev.clientX - r.left) / z + 14).toFixed(0)}px, ${((ev.clientY - r.top) / z + 12).toFixed(0)}px)` });
+      estilo(dica, { transform: `translate(${(ev.clientX - r.left + 14).toFixed(0)}px, ${(ev.clientY - r.top + 12).toFixed(0)}px)` });
       const w = mundoDoPino(ponta);
       if (w) {
         marcaPairar.position.copy(w).setZ(w.z + 1);
@@ -855,12 +860,11 @@ export const montarPaginaBancada = (ctx: Contexto, idMissao: string | null): Pag
   };
 
   palco.aoDesenhar(() => {
-    const z = zoomDaPagina();
     for (const b of bandeiras.querySelectorAll<HTMLElement>('.bancada3d-bandeira')) {
       const w = mundoDoPino({ item: b.dataset.item ?? '', pino: b.dataset.pino ?? '' });
       if (!w) continue;
       const p = palco.projetar(w.setZ(w.z + 6));
-      estilo(b, { transform: `translate(${(p.x / z).toFixed(1)}px, ${(p.y / z).toFixed(1)}px) translate(-50%, -100%)` });
+      estilo(b, { transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)` });
     }
   });
 
@@ -1078,12 +1082,16 @@ export const montarPaginaBancada = (ctx: Contexto, idMissao: string | null): Pag
   const el = h(
     'div',
     { class: 'pagina-bancada' },
-    h(
-      'header',
-      { class: 'bancada3d-topo' },
-      h('p', { class: 'heroi-kicker mono' }, ui('kickerBancada')),
-      h('h1', { class: 'bancada3d-titulo' }, ui('tituloBancada')),
-      h('p', {}, ui('resumoBancada')),
+    topoEditorial(
+      1,
+      ui('kickerBancada'),
+      ui('tituloBancada'),
+      ui('resumoBancada'),
+      listaRecursos([
+        { icone: 'bandeira', titulo: ui('recursoMissoes'), texto: ui('recursoMissoesTexto') },
+        { icone: 'fios', titulo: ui('recursoFiacao'), texto: ui('recursoFiacaoTexto') },
+        { icone: 'expandir', titulo: ui('recursoEspaco'), texto: ui('recursoEspacoTexto') },
+      ]),
     ),
     container,
   );
